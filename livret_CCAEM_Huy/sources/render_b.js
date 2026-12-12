@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 583, height: 827 } });
-  await p.goto('file://' + __dirname + '/livret_b.html'); await p.evaluate(() => document.fonts.ready);
+  await p.goto('file://' + __dirname + '/livret_b.html'); await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => window.__olDone === true);
   const issues = await p.evaluate(() => [...document.querySelectorAll('.page')].flatMap((pg, i) => {
     const top = pg.getBoundingClientRect().top;
     return [...pg.querySelectorAll('.body,.toc,.contacts,.foot')].map(e => ({ i: i + 1, bottom: Math.round(e.getBoundingClientRect().bottom - top), cls: e.className }));

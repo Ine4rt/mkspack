@@ -85,15 +85,19 @@ const pnum = (n, color = C.deep) => box(`right:30px;bottom:28px;color:${color}`,
 const ul = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 const lineDot = (y, x2 = 108) => `<div class="abs" style="left:0;top:${y}px;width:${x2}px;height:2.5px;background:${C.coral}"></div><div class="abs" style="left:${x2 - 6}px;top:${y - 4.75}px;width:12px;height:12px;border-radius:50%;background:${C.coral}"></div>`;
 
-const outline = (html, style, cls, stroke, w, fill) => {
-  const clean = html.replace(/-webkit-text-stroke-color:[^;"]+;?/g, '');
-  const under = box(`${style};color:transparent;-webkit-text-stroke:${2*w}px ${stroke}`, html, cls + ' ol-under');
-  if (typeof fill === 'string') return under + box(`${style};color:${fill}`, clean, cls);
-  return under + box(`${style};color:${fill.a};clip-path:inset(0 0 calc(100% - ${fill.at}px) 0)`, clean, cls)
-               + box(`${style};color:${fill.b};clip-path:inset(${fill.at}px 0 0 0)`, clean, cls);
+const OLF = { 'cover-o': [500, 116, '1px', '1'], som: [500, 117, '-2px', '1'], coord: [500, 77, '-2px', '1'], exc: [600, 44, '2px', 'normal'], onum: [300, 200, '0', '1'] };
+let olId = 0;
+// contour vectoriel (SVG) : angles arrondis, pas de pointes ni de tracés internes
+const outline = (html, style, cls, stroke, w, fill, dot = false) => {
+  const [fw, fs, ls, lh] = OLF[cls]; const id = 'olg' + (olId++);
+  const text = html.replace(/<span style="-webkit-text-stroke-color:([^;"]+);?">(.*?)<\/span>/g, '<tspan stroke="$1">$2</tspan>');
+  let defs = '', paint = fill;
+  if (typeof fill !== 'string') { defs = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="${fill.at / 1000}" stop-color="${fill.a}"/><stop offset="${fill.at / 1000}" stop-color="${fill.b}"/></linearGradient></defs>`; paint = `url(#${id})`; }
+  return `<svg class="abs ol" data-fs="${fs}" data-fw="${fw}" data-lh="${lh}" style="${style};overflow:visible" width="10" height="10">${defs}<text x="0" y="0" font-family="Outfit" font-weight="${fw}" font-size="${fs}" style="letter-spacing:${ls}" fill="${paint}" stroke="${stroke}" stroke-width="${2 * w}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke">${text}</text>${dot ? `<circle class="dot" r="${21 - w / 2}" fill="none" stroke="${stroke}" stroke-width="${w}"/>` : ''}</svg>`;
 };
 const vgrad = (a, b, at) => ({ a, b, at });
-const outlineNum = (n, style, color, w, fill) => outline(`${n}<span class="dot" style="border-color:${color};border-width:${w}px"></span>`, style, 'onum', color, w, fill);
+const outlineNum = (n, style, color, w, fill) => outline(`${n}`, style, 'onum', color, w, fill, true);
+const OL_SCRIPT = `<script>document.fonts.ready.then(()=>{document.querySelectorAll('svg.ol').forEach(s=>{const t=s.querySelector('text');const p=document.createElement('div');p.style.cssText='position:absolute;left:-9999px;top:0;font-family:Outfit;font-weight:'+s.dataset.fw+';font-size:'+s.dataset.fs+'px;line-height:'+s.dataset.lh;p.innerHTML='X<span style="display:inline-block;width:1px;height:0"></span>';document.body.appendChild(p);const b=p.lastChild.getBoundingClientRect().bottom-p.getBoundingClientRect().top;p.remove();t.setAttribute('y',b);const L=t.getComputedTextLength();const c=s.querySelector('circle.dot');if(c){c.setAttribute('cx',L+2+21);c.setAttribute('cy',b-21);}s.setAttribute('width',L+60);s.setAttribute('height',b+20);});window.__olDone=true;});</script>`;
 const H = (text, style, cls = 'h2') => box(style, text, cls);
 const headIcon = (x, y, title, extra = '') => `<div class="abs" style="left:${x}px;top:${y - 2}px;width:10px;height:64px;background:${C.turq}"></div>` + H(title, `left:${x + 30}px;top:${y - 6}px;right:40px;${extra}`);
 
@@ -460,5 +464,5 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ci svg{width:20px;height:20px}
 `;
 
-fs.writeFileSync(path.join(__dirname, 'livret_b.html'), `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Un avis ne coûte rien – CCAEM Huy (proposition B)</title><style>${css}</style></head><body>${pages.join('\n')}</body></html>`);
+fs.writeFileSync(path.join(__dirname, 'livret_b.html'), `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Un avis ne coûte rien – CCAEM Huy (proposition B)</title><style>${css}</style></head><body>${pages.join('\n')}${OL_SCRIPT}</body></html>`);
 console.log('pages:', pages.length);
