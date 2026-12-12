@@ -4,15 +4,15 @@ const path = require('path');
 
 // ---------- Palette (légèrement revisitée) ----------
 const C = {
-  mint:  '#CDE7E6',   // fond aqua clair (ancien #B5E1DC)
-  deep:  '#23557A',   // bleu pétrole profond (ancien #1E7891)
-  turq:  '#25AE9C',   // vert d'eau (ancien #00C4B3)
-  coral: '#EE6F63',   // corail plus chaud (ancien #FF6B6F)
-  sun:   '#F6BE6A',   // abricot (ancien #FFC977)
-  sunBg: '#F8D59C',   // fond du sommaire
-  cream: '#FBEFE3',
+  mint:  '#D8ECE3',   // fond vert sauge clair
+  deep:  '#2E3F6E',   // indigo
+  turq:  '#3A9C88',   // vert sauge soutenu
+  coral: '#E26F57',   // terracotta
+  sun:   '#EFB443',   // moutarde
+  sunBg: '#F5D9A6',   // fond du sommaire
+  cream: '#F6ECDF',
   white: '#FFFFFF',
-  ink:   '#2D3340',
+  ink:   '#2B2F3A',
 };
 
 // ---------- Motifs géométriques ----------
@@ -24,25 +24,40 @@ function qdisc(x, y, s, corner, color) {
   let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
   return `<path d="M${cx} ${cy}L${p1[0]} ${p1[1]}A${s} ${s} 0 0 ${d > 0 ? 1 : 0} ${p2[0]} ${p2[1]}Z" fill="${color}"/>`;
 }
-function stripesSVG(x, y, s, color, n = 5, w = 0.07) {
-  let out = `<g stroke="${color}" stroke-width="${s * w}" stroke-linecap="round">`;
-  const pad = s * 0.12;
-  for (let i = 0; i < n; i++) {
-    const t = pad + (i * (s - 2 * pad)) / (n - 1);
-    // lignes à 45° (du bas-gauche vers le haut-droit)
-    const k = (i - (n - 1) / 2) * ((s - 2 * pad) / (n - 1)) * 1.2;
-    const L = s * 0.32;
-    const mx = x + s / 2 + k / 2, my = y + s / 2 + k / 2;
-    out += `<line x1="${mx - L}" y1="${my + L}" x2="${mx + L}" y2="${my - L}"/>`;
-    void t;
+// texture : grille de pois (remplace les rayures)
+function stripesSVG(x, y, s, color) {
+  let out = `<g fill="${color}">`; const n = 4, pad = s * 0.17, step = (s - 2 * pad) / (n - 1);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) out += `<circle cx="${x + pad + i * step}" cy="${y + pad + j * step}" r="${s * 0.055}"/>`;
+  return out + '</g>';
+}
+// icône : trois vagues (remplace les hachures)
+function wavesSVG(x, y, s, color) {
+  let out = `<g fill="none" stroke="${color}" stroke-width="${s * 0.085}" stroke-linecap="round" stroke-linejoin="round">`;
+  const w = s * 0.8, x0 = x + s * 0.1, amp = s * 0.09, seg = w / 4;
+  for (let k = 0; k < 3; k++) {
+    const yy = y + s * 0.25 + k * s * 0.25; let d = `M${x0} ${yy}`;
+    for (let i = 0; i < 4; i++) d += `Q${x0 + seg * i + seg / 2} ${yy + (i % 2 ? amp : -amp) * 1.6} ${x0 + seg * (i + 1)} ${yy}`;
+    out += `<path d="${d}"/>`;
   }
   return out + '</g>';
+}
+// formes géométriques variées
+function shape(type, x, y, s, rot, color) {
+  const cx = x + s / 2, cy = y + s / 2, tr = `transform="rotate(${rot} ${cx} ${cy})"`;
+  switch (type) {
+    case 'leaf': return `<path ${tr} d="M${x} ${y + s}A${s} ${s} 0 0 1 ${x + s} ${y}A${s} ${s} 0 0 1 ${x} ${y + s}Z" fill="${color}"/>`;
+    case 'circle': return `<circle cx="${cx}" cy="${cy}" r="${s * 0.42}" fill="${color}"/>`;
+    case 'half': return `<path ${tr} d="M${x} ${y + s}A${s / 2} ${s / 2} 0 0 1 ${x + s} ${y + s}Z" fill="${color}"/>`;
+    case 'arch': return `<path ${tr} d="M${x} ${y + s}V${y + s / 2}A${s / 2} ${s / 2} 0 0 1 ${x + s} ${y + s / 2}V${y + s}Z" fill="${color}"/>`;
+    case 'ring': return `<circle cx="${cx}" cy="${cy}" r="${s * 0.33}" fill="none" stroke="${color}" stroke-width="${s * 0.15}"/>`;
+    case 'tri': return `<path ${tr} d="M${x} ${y}H${x + s}V${y + s}Z" fill="${color}"/>`;
+  }
 }
 // grille de tuiles ; cells: tableau [col,row] à remplir (sinon toutes)
 function pattern({ x, y, cols, rows, s, seed, colors, bgColors, skip = [], stripes = 0.1, stripeColors, empty = 0.08 }) {
   const r = rng(seed);
   const pick = a => a[Math.floor(r() * a.length)];
-  const corners = ['tl', 'tr', 'bl', 'br'];
+  const types = ['leaf', 'leaf', 'circle', 'half', 'arch', 'arch', 'ring', 'tri'], rots = [0, 90, 180, 270];
   let out = '';
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     if (skip.some(([a, b]) => a === i && b === j)) continue;
@@ -53,13 +68,14 @@ function pattern({ x, y, cols, rows, s, seed, colors, bgColors, skip = [], strip
     if (bg) out += `<rect x="${tx}" y="${ty}" width="${s + 0.6}" height="${s + 0.6}" fill="${bg}"/>`;
     if (roll < empty + stripes) { out += stripesSVG(tx, ty, s, pick(stripeColors || colors)); continue; }
     let c = pick(colors); let g = 0; while (c === bg && g++ < 10) c = pick(colors);
-    out += qdisc(tx, ty, s, pick(corners), c);
+    out += shape(pick(types), tx, ty, s, pick(rots), c);
   }
   return out;
 }
 const svg = (inner, style = '') => `<svg class="abs" style="left:0;top:0;${style}" width="583" height="827" viewBox="0 0 583 827">${inner}</svg>`;
-const icoStripes = (x, y, s, color) => svg(stripesSVG(x, y, s, color, 5, 0.085));
+const icoStripes = (x, y, s, color) => svg(wavesSVG(x, y, s, color));
 
+const dotsBg = (x, y, w, h, color, id) => svg(`<defs><pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3.4" fill="${color}"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`);
 const ALL = [C.deep, C.turq, C.coral, C.sun, C.cream];
 
 // ---------- Helpers HTML ----------
@@ -113,7 +129,8 @@ page(C.coral, `
 `);
 
 // 3. Introduction
-page(`repeating-linear-gradient(45deg, ${C.mint} 0 9px, #fff 9px 18px)`, `
+page(C.white, `
+  ${dotsBg(0, 0, 583, 827, '#B6DACB', 'd1')}
   <div class="abs" style="left:73px;top:300px;width:510px;height:330px;background:#fff"></div>
   ${lineDot(340, 92)}
   ${H(`INTRODUCTION`, `left:115px;top:318px;color:${C.turq}`, 'h1')}
@@ -241,14 +258,14 @@ page(C.white, `
 page(C.white, `
   ${svg(pattern({ x: 378, y: 192, cols: 3, rows: 10, s: 68.4, seed: 57, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.sun, C.turq, C.coral] }))}
   ${headIcon(58, 80, `Les situations<br>à haut risque`)}
-  ${box(`left:58px;top:196px;width:290px`, `<p>Le terme communément utilisé de « jeune à risque » insiste sur le fait que le danger potentiel auquel le jeune est exposé par son environnement paraît suffisamment avéré pour justifier une aide.</p><p>Il s'agit de situations où la maltraitance n'est pas avérée mais où le contexte de vie du jeune est très inquiétant : conflit extrêmement important entre parents, au sein de la fratrie, pathologie mentale de l'un des parents, alcoolisme, toxicomanie, prostitution, violence conjugale, (cyber)harcèlement…</p><p>Ces situations peuvent impacter le développement du jeune qui peut manifester différents symptômes tels que : la suradaptation, la parentification, le silence, les conduites à risque ainsi que tout autre comportement d'autodestruction.</p>`, 'body')}
+  ${box(`left:58px;top:196px;width:290px`, `<p>Le terme communément utilisé de «&nbsp;jeune à risque&nbsp;» insiste sur le fait que le danger potentiel auquel le jeune est exposé par son environnement paraît suffisamment avéré pour justifier une aide.</p><p>Il s'agit de situations où la maltraitance n'est pas avérée mais où le contexte de vie du jeune est très inquiétant : conflit extrêmement important entre parents, au sein de la fratrie, pathologie mentale de l'un des parents, alcoolisme, toxicomanie, prostitution, violence conjugale, (cyber)harcèlement…</p><p>Ces situations peuvent impacter le développement du jeune qui peut manifester différents symptômes tels que : la suradaptation, la parentification, le silence, les conduites à risque ainsi que tout autre comportement d'autodestruction.</p>`, 'body')}
   ${box(`right:24px;bottom:20px;width:36px;height:30px;background:${C.deep}`, '')}
   ${pnum(7, '#fff')}
 `);
 
 // p.8 Pour conclure (texte de l'ancien livret : absent du document Word)
 page(C.white, `
-  <div class="abs" style="left:0;top:0;width:583px;height:150px;background:repeating-linear-gradient(45deg, ${C.mint} 0 9px, #fff 9px 18px)"></div>
+  ${dotsBg(0, 0, 583, 150, '#B6DACB', 'd2')}
   <div class="abs" style="left:58px;top:80px;width:467px;height:665px;background:${C.coral}"></div>
   ${icoStripes(58, 145, 62, C.sun)}
   ${H(`POUR<br>CONCLURE`, `left:128px;top:140px;color:#fff`, 'h1 big')}
@@ -273,7 +290,7 @@ page(C.white, `
   ${lineDot(304)}
   ${H(`LE SECRET PROFESSIONNEL (ART. 458 DU CODE PÉNAL)`, `left:126px;top:294px`, 'h3')}
   ${box(`left:58px;top:330px;width:480px`, `<p>Si je suis tenu au secret professionnel<sup>1</sup>, la loi dispose que toute personne dépositaire par état ou par profession, des secrets qu'on lui confie, ne peut les révéler sauf témoignage en justice ou devant une commission parlementaire. Il en va ainsi du médecin, de l'infirmière, du psychologue, de l'assistant social et de tous les membres du personnel administratif, juridique ou de direction qui assistent, contribuent ou participent à l'exercice des missions psycho-médico-sociales.</p>`, 'body')}
-  <div class="abs" style="left:0;top:520px;width:583px;height:307px;background:repeating-linear-gradient(45deg, ${C.sun} 0 9px, #fff 9px 18px)"></div>
+  ${dotsBg(0, 520, 583, 307, C.sun, 'd3')}
   <div class="abs" style="left:58px;top:560px;width:480px;height:215px;background:#fff"></div>
   ${box(`left:82px;top:576px;width:432px`, `<sup>1</sup> Le secret vise non seulement ce qui est confié à l'intervenant dans le cadre de sa mission mais s'étend également aux faits constatés ou surpris chez la personne concernée par l'intervention psycho-médico-sociale. Plus qu'un devoir, la loi impose très clairement une obligation de se taire pour protéger notamment le lien de confiance que la personne doit pouvoir tisser avec l'intervenant (pour les exceptions, voir infra). Par ailleurs, il faut souligner que l'autorisation de la personne concernée ne lève pas, dans le chef du détenteur du secret, l'interdiction de parler. Cette obligation de garder le secret ne vaut toutefois pas à l'égard de l'autorité mandante, dans les limites de la mission confiée.`, 'foot')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
@@ -287,7 +304,7 @@ page(C.white, `
   ${box(`left:58px;top:110px;width:480px`, `<p>Si je ne suis pas tenu au secret professionnel (enseignant, directeur, personnel d'un établissement scolaire, aide familiale, professionnel de la petite enfance), je suis tenu au devoir de discrétion et ne peux pas révéler les faits qui auraient un caractère secret et dont j'aurais connaissance en raison de mes fonctions. Toute personne tenue au devoir de discrétion ne peut révéler les faits dont elle aurait eu connaissance en raison de ses fonctions et qui auraient un caractère secret.</p>`, 'body sm')}
   ${lineDot(338)}
   ${H(`LE SECRET PROFESSIONNEL PARTAGÉ`, `left:126px;top:328px`, 'h3')}
-  ${box(`left:58px;top:364px;width:480px`, `<p>Dans certaines circonstances, je peux « partager le secret » avec d'autres intervenants du monde psycho-médico-social liés, eux aussi, au secret. Ce concept du « secret professionnel partagé » s'applique non seulement au travail en équipe – notamment les équipes pluridisciplinaires – mais également dans le cadre du travail en réseaux.</p><p><b>Selon quelles balises puis-je « partager le secret » ?</b></p><p style="margin-bottom:4px">Dans le cas où le partage du secret s'avère nécessaire, il ne peut se faire que dans le respect de certaines conditions :</p>${ul([
+  ${box(`left:58px;top:364px;width:480px`, `<p>Dans certaines circonstances, je peux «&nbsp;partager le secret&nbsp;» avec d'autres intervenants du monde psycho-médico-social liés, eux aussi, au secret. Ce concept du «&nbsp;secret professionnel partagé&nbsp;» s'applique non seulement au travail en équipe – notamment les équipes pluridisciplinaires – mais également dans le cadre du travail en réseaux.</p><p><b>Selon quelles balises puis-je «&nbsp;partager le secret&nbsp;» ?</b></p><p style="margin-bottom:4px">Dans le cas où le partage du secret s'avère nécessaire, il ne peut se faire que dans le respect de certaines conditions :</p>${ul([
     'obtenir l\'accord de la personne concernée ;',
     'ne partager les informations qu\'avec d\'autres personnes tenues au secret professionnel ;',
     'ne partager les informations qu\'avec d\'autres professionnels poursuivant la même mission ;',
@@ -309,7 +326,8 @@ page(C.white, `
 `);
 
 // p.13 Je fais appel
-page(`repeating-linear-gradient(45deg, ${C.mint} 0 9px, #fff 9px 18px)`, `
+page(C.white, `
+  ${dotsBg(0, 0, 583, 827, '#B6DACB', 'd4')}
   <div class="abs" style="left:0;top:310px;width:583px;height:282px;background:#fff"></div>
   ${headIcon(58, 360, `Je fais appel à d’autres intervenants`)}
   ${box(`left:116px;top:466px;width:424px`, `<p>À tout moment, je peux appeler l'équipe SOS Enfants ou le SAJ pour demander conseil concernant une situation de maltraitance et les démarches à suivre, et cela sans donner l'identité des personnes concernées.</p>`, 'body')}
@@ -333,7 +351,7 @@ page(C.white, `
   ${svg(pattern({ x: -18, y: -10, cols: 2, rows: 2, s: 70, seed: 33, colors: [C.deep, C.sun, C.cream], bgColors: [C.white], stripes: 0 }) + pattern({ x: 300, y: -10, cols: 4, rows: 2, s: 70, seed: 44, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.sun] }))}
   ${lineDot(200)}
   ${H(`LE SERVICE DE L’AIDE À LA JEUNESSE (SAJ)`, `left:126px;top:189px`, 'h3 lg')}
-  ${box(`left:58px;top:230px;width:480px`, `<p>Le SAJ est un service public qui est sollicité à la demande et avec l'accord des jeunes et de leur famille dans le cadre de « l'aide volontaire » (ou « consentie »). Il intervient auprès des jeunes (0-18 ans) en difficulté ou en danger ainsi qu'auprès des personnes qui éprouvent des difficultés dans leurs obligations parentales.</p><p>L'aide apportée par le SAJ est une aide spécialisée, c'est-à-dire complémentaire et supplétive à l'aide sociale générale (CPAS, CPMS, CPSE, ONE, AMO…).</p><p>Un des objectifs de l'aide proposée par le SAJ est de trouver avec la collaboration du jeune et de sa famille une solution aux problématiques et ce afin d'éviter le recours à l'aide contrainte (le tribunal de la jeunesse et le SPJ).</p><p>Le SAJ peut être interpellé par toute personne, service, professionnel qui éprouve une inquiétude pour un jeune. Selon le principe de transparence, le SAJ informe les intéressés du contenu de l'information tout comme l'intervenant social (délégué) annonce préalablement ses visites à domicile.</p><p>Le SAJ n'intervient pas sur base d'informations anonymes mais sur base d'éléments concrets et écrits qui peuvent être consultés (comme toutes les pièces du dossier) par les intéressés à l'exception des pièces qualifiées confidentielles communiquées au SAJ par les autorités judiciaires.</p>`, 'body sm')}
+  ${box(`left:58px;top:230px;width:480px`, `<p>Le SAJ est un service public qui est sollicité à la demande et avec l'accord des jeunes et de leur famille dans le cadre de «&nbsp;l'aide volontaire&nbsp;» (ou «&nbsp;consentie&nbsp;»). Il intervient auprès des jeunes (0-18 ans) en difficulté ou en danger ainsi qu'auprès des personnes qui éprouvent des difficultés dans leurs obligations parentales.</p><p>L'aide apportée par le SAJ est une aide spécialisée, c'est-à-dire complémentaire et supplétive à l'aide sociale générale (CPAS, CPMS, CPSE, ONE, AMO…).</p><p>Un des objectifs de l'aide proposée par le SAJ est de trouver avec la collaboration du jeune et de sa famille une solution aux problématiques et ce afin d'éviter le recours à l'aide contrainte (le tribunal de la jeunesse et le SPJ).</p><p>Le SAJ peut être interpellé par toute personne, service, professionnel qui éprouve une inquiétude pour un jeune. Selon le principe de transparence, le SAJ informe les intéressés du contenu de l'information tout comme l'intervenant social (délégué) annonce préalablement ses visites à domicile.</p><p>Le SAJ n'intervient pas sur base d'informations anonymes mais sur base d'éléments concrets et écrits qui peuvent être consultés (comme toutes les pièces du dossier) par les intéressés à l'exception des pièces qualifiées confidentielles communiquées au SAJ par les autorités judiciaires.</p>`, 'body sm')}
   ${pnum(15)}
 `);
 
