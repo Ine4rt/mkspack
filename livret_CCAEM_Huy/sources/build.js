@@ -97,7 +97,6 @@ const H = (text, style, cls = 'h2') => box(style, text, cls);
 const headIcon = (x, y, title, extra = '') => icoStripes(x, y, 62, C.turq) + H(title, `left:${x + 82}px;top:${y - 6}px;right:40px;${extra}`);
 
 const logoCCAEM = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '../src/docx/word/media/image1.jpeg')).toString('base64');
-const logosPartners = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'logos.png')).toString('base64');
 
 // ---------- Pages ----------
 const pages = [];
@@ -108,7 +107,7 @@ const coverPattern = (seed) => svg(pattern({ x: 378, y: 0, cols: 3, rows: 13, s:
 page(C.white, `
   <div class="abs" style="left:0;top:0;width:583px;height:550px;background:${C.mint}"></div>
   ${coverPattern(11)}
-  ${box(`left:46px;top:46px;width:310px;display:flex;gap:12px;align-items:center`, `<img src="${logoCCAEM}" style="width:58px;mix-blend-mode:multiply"><div class="kicker" style="color:${C.deep}">Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEM)<br><b>Arrondissement de Liège – Division de Huy</b></div>`)}
+  ${box(`left:46px;top:46px;width:310px;display:flex;gap:12px;align-items:center`, `<img src="${logoCCAEM}" style="width:58px;mix-blend-mode:multiply"><div class="kicker" style="color:${C.deep}">Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEM)<br><b>Arrondissement de Liège, Division de Huy</b></div>`)}
   ${box(`left:46px;top:192px;width:320px;color:#fff`, `UN AVIS<br>NE COÛTE`, 'cover-t')}
   ${outline(`RIEN`, `left:42px;top:326px`, 'cover-o', '#fff', 2.5, C.mint)}
   ${icoStripes(46, 598, 58, C.coral)}
@@ -123,9 +122,9 @@ page(C.coral, `
   ${whiteCluster}
   ${box(`left:52px;top:64px;width:120px;height:114px`, `<img src="${logoCCAEM}" style="width:100%;filter:invert(1);mix-blend-mode:screen">`)}
   ${box(`left:52px;top:200px;width:300px;color:#fff`, `CCAEM`, 'kick-big')}
-  ${H(`Arrondissement de Liège<br>Division de Huy`, `left:52px;top:500px;width:420px;color:#fff`, 'h-soft')}
+  ${H(`Arrondissement de Liège,<br>Division de Huy`, `left:52px;top:500px;width:420px;color:#fff`, 'h-soft')}
   ${icoStripes(470, 500, 62, C.white)}
-  ${box(`left:52px;top:598px;width:470px`, `<p>Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance de l'arrondissement judiciaire de Liège, division de Huy.</p>`, 'body')}
+  ${box(`left:52px;top:598px;width:470px`, `<p>Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEM)</p>`, 'body')}
 `);
 
 // 3. Introduction
@@ -150,13 +149,13 @@ page(C.sunBg, `
     ['p.1', '1. Un avis ne coûte rien…', 0],
     ['p.2', '2. Qu’est-ce qu’une situation de maltraitance ?', 0],
     ['p.3', 'La maltraitance physique', 1], ['p.4', 'La maltraitance psychologique', 1], ['p.5', 'La maltraitance sexuelle', 1],
-    ['p.6', 'La négligence', 1], ['p.7', 'Les situations à haut risque', 1], ['p.8', 'Pour conclure', 1],
-    ['p.9', '3. Que puis-je faire face à une situation de maltraitance ?', 0],
-    ['p.9', 'J’identifie mes limites', 1],
-    ['p.10', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
+    ['p.6', 'La négligence', 1], ['p.7', 'Les situations à haut risque', 1],
+    ['p.8', '3. Que puis-je faire face à une situation de maltraitance ?', 0],
+    ['p.8', 'J’identifie mes limites', 1],
+    ['p.9', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
     ['', 'Le secret professionnel', 2], ['', 'Le devoir de discrétion ou devoir de réserve', 2], ['', 'Le secret professionnel partagé', 2],
     ['', 'Exception : à quelles conditions puis-je rompre le secret professionnel ?', 2],
-    ['p.13', 'Je fais appel à d’autres intervenants', 1],
+    ['p.12', 'Je fais appel à d’autres intervenants', 1],
     ['', 'Équipe SOS Enfants', 2], ['', 'Le Service de l’Aide à la Jeunesse (SAJ)', 2],
   ]), 'toc')}
 `);
@@ -166,10 +165,10 @@ page(C.sunBg, `
   <div class="abs" style="left:99px;top:0;width:3px;height:420px;background:${C.coral}"></div>
   <div class="abs" style="left:94px;top:415px;width:13px;height:13px;border-radius:50%;background:${C.coral}"></div>
   ${box(`left:36px;top:104px;width:520px`, toc([
-    ['p.17', '4. Coordonnées des services repris dans cette brochure', 0],
-    ['p.17', 'L’équipe SOS Enfants de Huy', 1],
-    ['p.17', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
-    ['p.17', 'Le Parquet du Procureur du Roi', 1],
+    ['p.16', '4. Coordonnées des services repris dans cette brochure', 0],
+    ['p.16', 'L’équipe SOS Enfants de Huy', 1],
+    ['p.16', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
+    ['p.16', 'Le Parquet du Procureur du Roi', 1],
   ]), 'toc')}
   ${halfClusterL}${halfClusterR}
 `);
@@ -263,16 +262,6 @@ page(C.white, `
   ${pnum(7, '#fff')}
 `);
 
-// p.8 Pour conclure (texte de l'ancien livret : absent du document Word)
-page(C.white, `
-  ${dotsBg(0, 0, 583, 150, '#B6DACB', 'd2')}
-  <div class="abs" style="left:58px;top:80px;width:467px;height:665px;background:${C.coral}"></div>
-  ${icoStripes(58, 145, 62, C.sun)}
-  ${H(`POUR<br>CONCLURE`, `left:128px;top:140px;color:#fff`, 'h1 big')}
-  ${box(`left:116px;top:262px;width:356px;color:#fff`, `<p>Pour conclure, les signes pris isolément ne sont pas nécessairement des signes de maltraitance. En effet, si dans la pratique nous retrouvons une série de signes récurrents tant physiques que psychologiques, certains jeunes, pourtant victimes de mauvais traitements ou d'abus sexuels graves ne vont présenter aucun de ces symptômes. De même, un autre jeune pourra présenter l'un ou l'autre de ces symptômes sans que la cause en soit le mauvais traitement.</p><p>Les symptômes et les signes d'alerte sont, en effet pour la plupart, non-spécifiques de maltraitance. <b>Cette non-spécificité implique d'interpréter ces constats les uns en fonction des autres, et surtout de tenir compte d'une accumulation de ceux-ci.</b></p><p>Plus ces éléments sont nombreux, plus le diagnostic est probable et les violences potentiellement graves et chroniques.</p>`, 'body sm')}
-  ${pnum(8)}
-`);
-
 // p.9 Section 3
 page(C.white, `
   <div class="abs" style="left:0;top:0;width:583px;height:348px;background:${C.mint}"></div>
@@ -281,7 +270,7 @@ page(C.white, `
   ${box(`left:145px;top:218px;width:395px`, `<p>En vertu de l'obligation légale d'assistance à personne en danger (Art. 422 bis du Code pénal), toute personne qui a connaissance d'une situation de danger doit y mettre fin.</p>`, 'body')}
   ${headIcon(58, 446, `J’identifie mes limites`)}
   ${box(`left:58px;top:518px;width:480px`, `<p>Puis-je ou non assurer seul la protection du jeune ? L'aide que je lui apporte doit viser à mettre fin à la maltraitance et à prendre en compte ses répercussions potentielles. L'intérêt du jeune doit être au centre de ma réflexion.</p><p>Si je constate que je ne parviens pas à assurer seul la protection du jeune, je fais d'abord appel aux intervenants de la structure à laquelle j'appartiens, mon équipe, mes collègues.</p><p><b>Si ensemble, nous ne sommes pas à même</b> de garantir la protection du jeune, il y a lieu de faire appel à des services plus spécialisés.</p>`, 'body sm')}
-  ${pnum(9)}
+  ${pnum(8)}
 `);
 
 // p.10 Secret professionnel
@@ -294,7 +283,7 @@ page(C.white, `
   <div class="abs" style="left:58px;top:560px;width:480px;height:215px;background:#fff"></div>
   ${box(`left:82px;top:576px;width:432px`, `<sup>1</sup> Le secret vise non seulement ce qui est confié à l'intervenant dans le cadre de sa mission mais s'étend également aux faits constatés ou surpris chez la personne concernée par l'intervention psycho-médico-sociale. Plus qu'un devoir, la loi impose très clairement une obligation de se taire pour protéger notamment le lien de confiance que la personne doit pouvoir tisser avec l'intervenant (pour les exceptions, voir infra). Par ailleurs, il faut souligner que l'autorisation de la personne concernée ne lève pas, dans le chef du détenteur du secret, l'interdiction de parler. Cette obligation de garder le secret ne vaut toutefois pas à l'égard de l'autorité mandante, dans les limites de la mission confiée.`, 'foot')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
-  ${pnum(10)}
+  ${pnum(9)}
 `);
 
 // p.11 Discrétion + partagé
@@ -309,7 +298,7 @@ page(C.white, `
     'ne partager les informations qu\'avec d\'autres personnes tenues au secret professionnel ;',
     'ne partager les informations qu\'avec d\'autres professionnels poursuivant la même mission ;',
     'partager uniquement les informations strictement nécessaires ou utiles.'])}`, 'body sm')}
-  ${pnum(11)}
+  ${pnum(10)}
 `);
 
 // p.12 Exception
@@ -322,7 +311,7 @@ page(C.white, `
     'ai-je examiné l\'enfant moi-même ou recueilli moi-même ses confidences ?',
     'ai-je constaté une situation de danger grave et imminent qui a des répercussions sur l\'intégrité physique ou mentale du jeune ?',
     'ai-je fait le constat que je ne suis personnellement pas en mesure de protéger le jeune ?'])}<p style="margin-top:14px">Si je suis dans ce cas de figure, le fait de signaler la situation ne me dispense pas de porter assistance à la personne en danger dans la mesure de mes moyens éventuellement avec l'aide d'un tiers.</p>`, 'body sm white-li')}
-  ${pnum(12)}
+  ${pnum(11)}
 `);
 
 // p.13 Je fais appel
@@ -332,7 +321,7 @@ page(C.white, `
   ${headIcon(58, 360, `Je fais appel à d’autres intervenants`)}
   ${box(`left:116px;top:466px;width:424px`, `<p>À tout moment, je peux appeler l'équipe SOS Enfants ou le SAJ pour demander conseil concernant une situation de maltraitance et les démarches à suivre, et cela sans donner l'identité des personnes concernées.</p>`, 'body')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
-  ${pnum(13)}
+  ${pnum(12)}
 `);
 
 // p.14 SOS Enfants Huy
@@ -343,7 +332,7 @@ page(C.white, `
     'La <b>mission de conseil</b> s\'adresse à tout type de personne (professionnelle ou non) qui se retrouve confrontée à une potentielle situation de maltraitance et qui s\'interroge sur le comment faire. Cette demande de conseil peut se faire de façon anonyme.',
     'La <b>mission thérapeutique</b> débute par une évaluation de la situation et la mise en place de l\'accompagnement du jeune et de son entourage, en vue du traitement de la situation et de la reconstruction d\'un cadre de vie et relationnel sécurisant, favorisant son développement.',
     'La <b>mission de diagnostic pluridisciplinaire</b> s\'opère uniquement à la demande du SAJ ou du SPJ, pour répondre à des questions du vécu potentiellement maltraitant du jeune, des compétences parentales et des issues proposées.'])}<p style="margin-top:12px">L'équipe SOS Enfants appuie ses interventions sur les capacités mobilisatrices de la famille. L'état du jeune est toujours l'indicateur prépondérant. Elle offre ses services gratuitement et de façon ambulatoire sur tout le territoire de l'arrondissement judiciaire de Liège – division Huy.</p><p>Si je suis confronté à une situation de maltraitance, je peux contacter l'équipe SOS Enfants pour bénéficier de la mission de conseil. L'équipe m'accompagnera vers la solution la plus appropriée de prise en charge de la situation de maltraitance.</p>`, 'body sm')}
-  ${pnum(14)}
+  ${pnum(13)}
 `);
 
 // p.15 SAJ
@@ -352,7 +341,7 @@ page(C.white, `
   ${lineDot(200)}
   ${H(`LE SERVICE DE L’AIDE À LA JEUNESSE (SAJ)`, `left:126px;top:189px`, 'h3 lg')}
   ${box(`left:58px;top:230px;width:480px`, `<p>Le SAJ est un service public qui est sollicité à la demande et avec l'accord des jeunes et de leur famille dans le cadre de «&nbsp;l'aide volontaire&nbsp;» (ou «&nbsp;consentie&nbsp;»). Il intervient auprès des jeunes (0-18 ans) en difficulté ou en danger ainsi qu'auprès des personnes qui éprouvent des difficultés dans leurs obligations parentales.</p><p>L'aide apportée par le SAJ est une aide spécialisée, c'est-à-dire complémentaire et supplétive à l'aide sociale générale (CPAS, CPMS, CPSE, ONE, AMO…).</p><p>Un des objectifs de l'aide proposée par le SAJ est de trouver avec la collaboration du jeune et de sa famille une solution aux problématiques et ce afin d'éviter le recours à l'aide contrainte (le tribunal de la jeunesse et le SPJ).</p><p>Le SAJ peut être interpellé par toute personne, service, professionnel qui éprouve une inquiétude pour un jeune. Selon le principe de transparence, le SAJ informe les intéressés du contenu de l'information tout comme l'intervenant social (délégué) annonce préalablement ses visites à domicile.</p><p>Le SAJ n'intervient pas sur base d'informations anonymes mais sur base d'éléments concrets et écrits qui peuvent être consultés (comme toutes les pièces du dossier) par les intéressés à l'exception des pièces qualifiées confidentielles communiquées au SAJ par les autorités judiciaires.</p>`, 'body sm')}
-  ${pnum(15)}
+  ${pnum(14)}
 `);
 
 // p.16 SAJ suite
@@ -365,7 +354,7 @@ page(C.white, `
     'interpeller et coordonner les actions des services et intervenants,',
     'confier un jeune avec son accord et celui de ses parents à la famille élargie, à une famille d\'accueil ou à une institution.'])}<p style="margin-top:18px">Toute mesure d'aide prise à l'égard d'un jeune est actée par écrit, il s'agit d'un programme d'aide élaboré par le conseiller du SAJ. Celui-ci reprend l'accord négocié avec le jeune (s'il est âgé de plus de 12 ans) et les personnes qui détiennent l'autorité parentale.</p><p>Si la famille et le SAJ ne parviennent pas à un accord et que le danger persiste, le SAJ renvoie le dossier au Procureur du Roi qui estimera l'opportunité de saisir le tribunal de la jeunesse. Les mesures décidées par le tribunal de la jeunesse seront appliquées par le Service de Protection de la Jeunesse (SPJ).</p>`, 'body spaced')}
   ${svg(pattern({ x: 378, y: 690, cols: 3, rows: 2, s: 68.4, seed: 66, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.coral], skip: [[2, 1]] }))}
-  ${pnum(16)}
+  ${pnum(15)}
 `);
 
 // p.17 Coordonnées
@@ -382,29 +371,25 @@ page(C.mint, `
   ${outlineNum('4', `left:-4px;top:136px`, '#fff', 2, C.mint)}
   ${H(`DES SERVICES REPRIS DANS<br>CETTE BROCHURE`, `left:162px;top:158px;color:#fff`, 'h2 caps')}
   ${box(`left:160px;top:238px;width:390px`, `
-    <div class="cs">• L’ÉQUIPE SOS ENFANTS DE HUY</div>
+    <div class="cs">• ÉQUIPE SOS ENFANTS DE HUY</div>
     ${crow('pin', 'Rue des Vergiers, 15 | 4500 Huy')}${crow('tel', '085/25.02.28')}${crow('web', 'www.sosenfantshuy.be')}
-    <div class="cs">• LE CONSEILLER DE L’AIDE À LA JEUNESSE ET LE SERVICE DE L’AIDE À LA JEUNESSE (SAJ) DE HUY</div>
+    <div class="cs">• SERVICE D’AIDE À LA JEUNESSE DE HUY</div>
     ${crow('pin', 'Avenue Albert 1<sup>er</sup>, 12 | 4500 Huy')}${crow('tel', '085/27.86.40')}
-    <div class="cs">• LE PARQUET DU PROCUREUR DU ROI</div>
-    <div class="cn">Parquet de Liège – Division de Huy</div>
+    <div class="cs">• PARQUET DE LIÈGE – DIVISION DE HUY</div>
     ${crow('pin', 'Quai d’Arona, 4 | 4500 Huy')}${crow('mail', '<u>famille.liege@just.fgov.be</u>')}
   `, 'contacts')}
   ${svg(pattern({ x: -34, y: 690, cols: 2, rows: 2, s: 68.4, seed: 21, colors: [C.white, C.white, C.coral], bgColors: [C.mint], stripes: 0, empty: 0 }))}
-  ${pnum(17, C.ink)}
+  ${pnum(16, C.ink)}
 `);
 
-// Page pleine (comme l'original)
-page(C.coral, '');
 
 // 4e de couverture
 page(C.white, `
   <div class="abs" style="left:0;top:0;width:583px;height:414px;background:${C.mint}"></div>
   ${coverPattern(29)}
-  ${box(`left:46px;top:452px;width:320px;color:${C.ink}`, `Manuel adapté par la Commission de Coordination de l’Aide aux Enfants Victimes de Maltraitance (CCAEM) – Arrondissement de Liège, Division de Huy`, 'back-t')}
-  ${box(`left:46px;top:578px;width:300px;color:${C.ink}`, `<i>Éditeurs responsables :</i>`, 'body sm')}
-  ${box(`left:44px;top:610px;width:300px`, `<img src="${logosPartners}" style="width:300px;mix-blend-mode:multiply">`)}
-  ${box(`left:46px;top:744px;width:300px;display:flex;align-items:center;gap:12px;color:${C.ink}`, `<img src="${logoCCAEM}" style="width:44px;mix-blend-mode:multiply"><span class="kicker">© Tous droits réservés – 2026</span>`)}
+  ${box(`left:46px;top:470px;width:110px`, `<img src="${logoCCAEM}" style="width:100px;mix-blend-mode:multiply">`)}
+  ${box(`left:46px;top:590px;width:310px;color:${C.ink}`, `Commission de Coordination de l’Aide aux Enfants Victimes de Maltraitance (CCAEM)`, 'back-t')}
+  ${box(`left:46px;top:672px;width:310px;color:${C.deep}`, `<b>Arrondissement de Liège, Division de Huy</b>`, 'back-t')}
 `);
 
 // ---------- CSS ----------
