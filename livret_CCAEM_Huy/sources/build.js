@@ -111,7 +111,7 @@ const coverPattern = (seed) => svg(pattern({ x: 378, y: 0, cols: 3, rows: 13, s:
 page(C.white, `
   <div class="abs" style="left:0;top:0;width:583px;height:550px;background:${C.mint}"></div>
   ${coverPattern(11)}
-  ${box(`left:46px;top:46px;width:310px;display:flex;gap:12px;align-items:center`, `<img src="${logoCCAEM}" style="width:58px;mix-blend-mode:multiply"><div class="kicker" style="color:${C.deep}">Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEM)<br><b>Arrondissement de Liège, Division de Huy</b></div>`)}
+  ${box(`left:46px;top:46px;width:310px;display:flex;gap:12px;align-items:center`, `<img src="${logoCCAEM}" style="width:58px;mix-blend-mode:multiply"><div class="kicker" style="color:${C.deep}">Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEVM)<br><b>Arrondissement de Liège, Division de Huy</b></div>`)}
   ${box(`left:46px;top:192px;width:320px;color:#fff`, `UN AVIS<br>NE COÛTE`, 'cover-t')}
   ${outline(`RIEN`, `left:42px;top:326px`, 'cover-o', '#fff', 2.5, C.mint)}
   ${icoStripes(46, 598, 58, C.coral)}
@@ -125,10 +125,10 @@ page(C.coral, `
   <div class="abs" style="left:0;top:415px;width:583px;height:353px;background:${C.mint}"></div>
   ${whiteCluster}
   ${box(`left:52px;top:64px;width:120px;height:114px`, `<img src="${logoCCAEM}" style="width:100%;filter:invert(1);mix-blend-mode:screen">`)}
-  ${box(`left:52px;top:200px;width:300px;color:#fff`, `CCAEM`, 'kick-big')}
+  ${box(`left:52px;top:200px;width:300px;color:#fff`, `CCAEVM`, 'kick-big')}
   ${H(`Arrondissement de Liège,<br>Division de Huy`, `left:52px;top:500px;width:420px;color:#fff`, 'h-soft')}
   ${icoStripes(470, 500, 62, C.white)}
-  ${box(`left:52px;top:598px;width:470px`, `<p>Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEM)</p>`, 'body')}
+  ${box(`left:52px;top:598px;width:470px`, `<p>Commission de Coordination de l'Aide aux Enfants Victimes de Maltraitance (CCAEVM)</p>`, 'body')}
 `);
 
 // 3. Introduction
@@ -157,7 +157,7 @@ page(C.sunBg, `
     ['p.8', '3. Que puis-je faire face à une situation de maltraitance ?', 0],
     ['p.8', 'J’identifie mes limites', 1],
     ['p.9', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
-    ['', 'Le secret professionnel', 2], ['', 'Le devoir de discrétion ou devoir de réserve', 2], ['', 'Le secret professionnel partagé', 2],
+    ['', 'La violation du secret professionnel', 2], ['', 'Le secret professionnel partagé', 2],
     ['', 'Exception : à quelles conditions puis-je rompre le secret professionnel ?', 2],
     ['p.12', 'Je fais appel à d’autres intervenants', 1],
     ['', 'Équipe SOS Enfants', 2], ['', 'Le Service de l’Aide à la Jeunesse (SAJ)', 2],
@@ -281,40 +281,33 @@ page(C.white, `
 page(C.white, `
   ${headIcon(58, 88, `Je suis attentif à la notion de secret professionnel et au devoir de discrétion`)}
   ${lineDot(304)}
-  ${H(`LE SECRET PROFESSIONNEL (ART. 458 DU CODE PÉNAL)`, `left:126px;top:294px`, 'h3')}
-  ${box(`left:58px;top:330px;width:480px`, `<p>Si je suis tenu au secret professionnel<sup>1</sup>, la loi dispose que toute personne dépositaire par état ou par profession, des secrets qu'on lui confie, ne peut les révéler sauf témoignage en justice ou devant une commission parlementaire. Il en va ainsi du médecin, de l'infirmière, du psychologue, de l'assistant social et de tous les membres du personnel administratif, juridique ou de direction qui assistent, contribuent ou participent à l'exercice des missions psycho-médico-sociales.</p>`, 'body')}
-  ${dotsBg(0, 520, 583, 307, C.sun, 'd3')}
-  <div class="abs" style="left:58px;top:560px;width:480px;height:215px;background:#fff"></div>
-  ${box(`left:82px;top:576px;width:432px`, `<sup>1</sup> Le secret vise non seulement ce qui est confié à l'intervenant dans le cadre de sa mission mais s'étend également aux faits constatés ou surpris chez la personne concernée par l'intervention psycho-médico-sociale. Plus qu'un devoir, la loi impose très clairement une obligation de se taire pour protéger notamment le lien de confiance que la personne doit pouvoir tisser avec l'intervenant (pour les exceptions, voir infra). Par ailleurs, il faut souligner que l'autorisation de la personne concernée ne lève pas, dans le chef du détenteur du secret, l'interdiction de parler. Cette obligation de garder le secret ne vaut toutefois pas à l'égard de l'autorité mandante, dans les limites de la mission confiée.`, 'foot')}
+  ${H(`LA VIOLATION DU SECRET PROFESSIONNEL<br>(ART. 352 DU NOUVEAU CODE PÉNAL)`, `left:126px;top:294px;line-height:1.35`, 'h3')}
+  ${box(`left:58px;top:346px;width:480px`, `<p>La violation du secret professionnel<sup>1</sup> consiste pour une personne dépositaire, par état ou par profession, des secrets qu'on lui confie, qui, hors le cas où elle est appelée à rendre témoignage en justice ou devant une commission d'enquête parlementaire et celui où la loi l'oblige ou l'autorise à faire connaître ces secrets, à révéler, délibérément, ces secrets.</p><p>Cette infraction est punie d'une peine de niveau&nbsp;2.</p>`, 'body')}
+  ${dotsBg(0, 540, 583, 287, C.sun, 'd3')}
+  <div class="abs" style="left:58px;top:572px;width:480px;height:205px;background:#fff"></div>
+  ${box(`left:82px;top:584px;width:432px`, `<sup>1</sup> Le secret vise non seulement ce qui est confié à l'intervenant dans le cadre de sa mission mais s'étend également aux faits constatés ou surpris chez la personne concernée par l'intervention psycho-médico-sociale. Plus qu'un devoir, la loi impose très clairement une obligation de se taire pour protéger notamment le lien de confiance que la personne doit pouvoir tisser avec l'intervenant (pour les exceptions, voir infra). Par ailleurs, il faut souligner que l'autorisation de la personne concernée ne lève pas, dans le chef du détenteur du secret, l'interdiction de parler. Cette obligation de garder le secret ne vaut toutefois pas à l'égard de l'autorité mandante, dans les limites de la mission confiée.`, 'foot')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
   ${pnum(9)}
 `);
 
-// p.11 Discrétion + partagé
+// p.11 Secret partagé
 page(C.white, `
   ${lineDot(84)}
-  ${H(`LE DEVOIR DE DISCRÉTION OU DEVOIR DE RÉSERVE`, `left:126px;top:74px`, 'h3')}
-  ${box(`left:58px;top:110px;width:480px`, `<p>Si je ne suis pas tenu au secret professionnel (enseignant, directeur, personnel d'un établissement scolaire, aide familiale, professionnel de la petite enfance), je suis tenu au devoir de discrétion et ne peux pas révéler les faits qui auraient un caractère secret et dont j'aurais connaissance en raison de mes fonctions. Toute personne tenue au devoir de discrétion ne peut révéler les faits dont elle aurait eu connaissance en raison de ses fonctions et qui auraient un caractère secret.</p>`, 'body sm')}
-  ${lineDot(338)}
-  ${H(`LE SECRET PROFESSIONNEL PARTAGÉ`, `left:126px;top:328px`, 'h3')}
-  ${box(`left:58px;top:364px;width:480px`, `<p>Dans certaines circonstances, je peux «&nbsp;partager le secret&nbsp;» avec d'autres intervenants du monde psycho-médico-social liés, eux aussi, au secret. Ce concept du «&nbsp;secret professionnel partagé&nbsp;» s'applique non seulement au travail en équipe – notamment les équipes pluridisciplinaires – mais également dans le cadre du travail en réseaux.</p><p><b>Selon quelles balises puis-je «&nbsp;partager le secret&nbsp;» ?</b></p><p style="margin-bottom:4px">Dans le cas où le partage du secret s'avère nécessaire, il ne peut se faire que dans le respect de certaines conditions :</p>${ul([
-    'obtenir l\'accord de la personne concernée ;',
-    'ne partager les informations qu\'avec d\'autres personnes tenues au secret professionnel ;',
-    'ne partager les informations qu\'avec d\'autres professionnels poursuivant la même mission ;',
-    'partager uniquement les informations strictement nécessaires ou utiles.'])}`, 'body sm')}
+  ${H(`LE SECRET PROFESSIONNEL PARTAGÉ`, `left:126px;top:74px`, 'h3')}
+  ${box(`left:58px;top:110px;width:480px`, `<p>Dans certaines circonstances, je peux «&nbsp;partager le secret&nbsp;» avec d'autres intervenants du monde psycho-médico-social liés, eux aussi, au secret. Ce concept du «&nbsp;secret professionnel partagé&nbsp;» s'applique non seulement au travail en équipe – notamment les équipes pluridisciplinaires – mais également dans le cadre du travail en réseaux.</p>`, 'body')}
+  ${svg(pattern({ x: 241, y: 553, cols: 5, rows: 4, s: 68.4, seed: 88, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.coral], skip: [[0, 0], [0, 1], [1, 0], [0, 2], [2, 0]] }))}
   ${pnum(10)}
 `);
 
 // p.12 Exception
 page(C.white, `
   ${svg(pattern({ x: -6, y: -20, cols: 2, rows: 13, s: 66, seed: 19, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.sun] }))}
-  <div class="abs" style="left:62px;top:80px;width:465px;height:665px;background:${C.coral}"></div>
-  ${outline(`EXCEPTION`, `left:82px;top:122px`, 'exc', '#fff', 1.5, C.coral)}
-  ${H(`À quelles conditions puis-je rompre le secret professionnel ?`, `left:82px;top:192px;width:420px;color:#fff`, 'h2')}
-  ${box(`left:116px;top:316px;width:358px;color:#fff`, `<p>Si je suis soumis au secret professionnel, je ne peux signaler une situation de maltraitance et rompre ainsi le secret que si je réponds par l'affirmative aux questions suivantes :</p>${ul([
-    'ai-je examiné l\'enfant moi-même ou recueilli moi-même ses confidences ?',
-    'ai-je constaté une situation de danger grave et imminent qui a des répercussions sur l\'intégrité physique ou mentale du jeune ?',
-    'ai-je fait le constat que je ne suis personnellement pas en mesure de protéger le jeune ?'])}<p style="margin-top:14px">Si je suis dans ce cas de figure, le fait de signaler la situation ne me dispense pas de porter assistance à la personne en danger dans la mesure de mes moyens éventuellement avec l'aide d'un tiers.</p>`, 'body sm white-li')}
+  <div class="abs" style="left:62px;top:56px;width:465px;height:740px;background:${C.coral}"></div>
+  ${outline(`EXCEPTION`, `left:82px;top:82px`, 'exc', '#fff', 1.5, C.coral)}
+  ${H(`À quelles conditions puis-je rompre le secret professionnel&nbsp;?`, `left:82px;top:142px;width:420px;color:#fff;font-size:31px`, 'h2')}
+  ${box(`left:88px;top:256px;width:414px;color:#fff`, `<p class="art"><b>Art. 353. Les dérogations au secret professionnel&nbsp;:</b></p><p><b>§&nbsp;1<sup>er</sup>.</b> Toute personne qui, par état ou par profession, est dépositaire de secrets et a de ce fait connaissance d'une infraction commise sur un mineur, sur une personne en situation de vulnérabilité peut, sans préjudice des obligations que lui impose l'article 299, en informer le procureur du Roi lorsqu'une des situations suivantes est présente&nbsp;:</p>${ul([
+    'soit il existe un danger grave et imminent pour l\'intégrité physique ou mentale du mineur ou de la personne en situation de vulnérabilité visée, et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité&nbsp;;',
+    'soit il y a des indices d\'un danger sérieux et réel que d\'autres mineurs ou personnes en situation de vulnérabilité telles que visées ci-dessus soient victimes d\'une des infractions prévues aux articles précités et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité.'])}<p style="margin-top:10px"><b>§&nbsp;2.</b> Il n'y a pas d'infraction lorsqu'une personne qui, par état ou par profession, est dépositaire de secrets, communique ceux-ci dans le cadre d'une concertation organisée soit par ou en vertu d'une loi, soit moyennant une autorisation motivée du procureur du Roi.</p><p><b>§&nbsp;3.</b> Les paragraphes 1<sup>er</sup> et 2 ne s'appliquent pas à l'avocat en ce qui concerne la communication d'informations confidentielles de son client lorsque ces informations sont susceptibles d'exposer son client à des poursuites pénales.</p>`, 'body xs white-li')}
   ${pnum(11)}
 `);
 
@@ -376,7 +369,7 @@ page(C.mint, `
   ${H(`DES SERVICES REPRIS DANS<br>CETTE BROCHURE`, `left:162px;top:158px;color:#fff`, 'h2 caps')}
   ${box(`left:160px;top:238px;width:390px`, `
     <div class="cs">• ÉQUIPE SOS ENFANTS DE HUY</div>
-    ${crow('pin', 'Rue des Vergiers, 15 | 4500 Huy')}${crow('tel', '085/25.02.28')}${crow('web', 'www.sosenfantshuy.be')}
+    ${crow('pin', 'Rue des Vergiers, 15 | 4500 Huy')}${crow('tel', '085/25.02.28')}${crow('mail', '<u>sosenfants.huy@lecraf.be</u>')}${crow('web', 'www.sosenfantshuy.be')}
     <div class="cs">• SERVICE D’AIDE À LA JEUNESSE DE HUY</div>
     ${crow('pin', 'Avenue Albert 1<sup>er</sup>, 12 | 4500 Huy')}${crow('tel', '085/27.86.40')}
     <div class="cs">• PARQUET DE LIÈGE – DIVISION DE HUY</div>
@@ -392,7 +385,7 @@ page(C.white, `
   <div class="abs" style="left:0;top:0;width:583px;height:414px;background:${C.mint}"></div>
   ${coverPattern(29)}
   ${box(`left:46px;top:470px;width:110px`, `<img src="${logoCCAEM}" style="width:100px;mix-blend-mode:multiply">`)}
-  ${box(`left:46px;top:590px;width:310px;color:${C.ink}`, `Commission de Coordination de l’Aide aux Enfants Victimes de Maltraitance (CCAEM)`, 'back-t')}
+  ${box(`left:46px;top:590px;width:310px;color:${C.ink}`, `Commission de Coordination de l’Aide aux Enfants Victimes de Maltraitance (CCAEVM)`, 'back-t')}
   ${box(`left:46px;top:672px;width:310px;color:${C.deep}`, `<b>Arrondissement de Liège, Division de Huy</b>`, 'back-t')}
 `);
 
@@ -415,6 +408,8 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media screen{.page{margin:20px auto;box-shadow:0 2px 12px #0004}}
 .abs{position:absolute}
 .body{font-family:Lora,serif;font-size:14.6px;line-height:1.42;color:${C.ink};text-align:justify;hyphens:auto}
+.body.xs{font-size:12.9px;line-height:1.42}
+.body.xs p{margin-bottom:8px}
 .body.sm{font-size:13.6px;line-height:1.4}
 .body p{margin-bottom:12px}
 .body ul{list-style:none;margin:0 0 4px}
@@ -463,5 +458,5 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ci svg{width:20px;height:20px}
 `;
 
-fs.writeFileSync(path.join(__dirname, 'livret.html'), `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Un avis ne coûte rien – CCAEM Huy</title><style>${css}</style></head><body>${pages.join('\n')}${OL_SCRIPT}</body></html>`);
+fs.writeFileSync(path.join(__dirname, 'livret.html'), `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Un avis ne coûte rien – CCAEVM Huy</title><style>${css}</style></head><body>${pages.join('\n')}${OL_SCRIPT}</body></html>`);
 console.log('pages:', pages.length);
