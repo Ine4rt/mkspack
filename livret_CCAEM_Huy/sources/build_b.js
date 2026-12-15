@@ -149,8 +149,9 @@ const toc = (rows) => rows.map(([p, t, lvl, sub]) => {
 }).join('');
 page(C.sunBg, `
   ${outline(`S<span style="-webkit-text-stroke-color:${C.coral}">O</span>MMAIRE`, `left:0;top:-4px;white-space:nowrap`, 'som', '#fff', 2.5, C.sunBg)}
-  <div class="abs" style="left:99px;top:118px;width:3px;height:709px;background:${C.coral}"></div>
-  ${box(`left:36px;top:158px;width:520px`, toc([
+  <div class="abs" style="left:99px;top:118px;width:3px;height:604px;background:${C.coral}"></div>
+  <div class="abs" style="left:94px;top:716px;width:13px;height:13px;border-radius:50%;background:${C.coral}"></div>
+  ${box(`left:36px;top:146px;width:520px`, toc([
     ['p.1', '1. Un avis ne coûte rien…', 0],
     ['p.2', '2. Qu’est-ce qu’une situation de maltraitance ?', 0],
     ['p.3', 'La maltraitance physique', 1], ['p.4', 'La maltraitance psychologique', 1], ['p.5', 'La maltraitance sexuelle', 1],
@@ -158,24 +159,15 @@ page(C.sunBg, `
     ['p.8', '3. Que puis-je faire face à une situation de maltraitance ?', 0],
     ['p.8', 'J’identifie mes limites', 1],
     ['p.9', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
-    ['', 'La violation du secret professionnel', 2], ['', 'Le secret professionnel partagé', 2],
+    ['', 'La violation du secret professionnel', 2],
     ['', 'Exception : à quelles conditions puis-je rompre le secret professionnel ?', 2],
-    ['p.12', 'Je fais appel à d’autres intervenants', 1],
+    ['p.11', 'Je fais appel à d’autres intervenants', 1],
     ['', 'Équipe SOS Enfants', 2], ['', 'Le Service de l’Aide à la Jeunesse (SAJ)', 2],
-  ]), 'toc')}
-`);
-const halfClusterL = blocks([[0,560,100,267,C.coral]]);
-const halfClusterR = blocks([[378,690,205,137,C.deep],[480,620,103,70,C.coral]]);
-page(C.sunBg, `
-  <div class="abs" style="left:99px;top:0;width:3px;height:420px;background:${C.coral}"></div>
-  <div class="abs" style="left:94px;top:415px;width:13px;height:13px;border-radius:50%;background:${C.coral}"></div>
-  ${box(`left:36px;top:104px;width:520px`, toc([
-    ['p.16', '4. Coordonnées des services repris dans cette brochure', 0],
-    ['p.16', 'L’équipe SOS Enfants de Huy', 1],
-    ['p.16', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
-    ['p.16', 'Le Parquet du Procureur du Roi', 1],
-  ]), 'toc')}
-  ${halfClusterL}${halfClusterR}
+    ['p.15', '4. Coordonnées des services repris dans cette brochure', 0],
+    ['p.15', 'L’équipe SOS Enfants de Huy', 1],
+    ['p.15', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
+    ['p.15', 'Le Parquet du Procureur du Roi', 1],
+  ]), 'toc compact')}
 `);
 
 // p.1 Un avis ne coûte rien
@@ -291,15 +283,6 @@ page(C.white, `
   ${pnum(9)}
 `);
 
-// p.11 Secret partagé
-page(C.white, `
-  ${lineDot(84)}
-  ${H(`LE SECRET PROFESSIONNEL PARTAGÉ`, `left:126px;top:74px`, 'h3')}
-  ${box(`left:58px;top:110px;width:480px`, `<p>Dans certaines circonstances, je peux «&nbsp;partager le secret&nbsp;» avec d'autres intervenants du monde psycho-médico-social liés, eux aussi, au secret. Ce concept du «&nbsp;secret professionnel partagé&nbsp;» s'applique non seulement au travail en équipe – notamment les équipes pluridisciplinaires – mais également dans le cadre du travail en réseaux.</p>`, 'body')}
-  ${blocks([[0,620,230,207,C.mint],[230,690,353,137,C.deep],[440,560,143,130,C.coral]])}
-  ${pnum(10, '#fff')}
-`);
-
 // p.12 Exception
 page(C.white, `
   ${blocks([[0, 0, 100, 827, C.deep], [0, 300, 100, 200, C.sun]])}
@@ -309,7 +292,7 @@ page(C.white, `
   ${box(`left:88px;top:256px;width:414px;color:#fff`, `<p class="art"><b>Art. 353. Les dérogations au secret professionnel&nbsp;:</b></p><p><b>§&nbsp;1<sup>er</sup>.</b> Toute personne qui, par état ou par profession, est dépositaire de secrets et a de ce fait connaissance d'une infraction commise sur un mineur, sur une personne en situation de vulnérabilité peut, sans préjudice des obligations que lui impose l'article 299, en informer le procureur du Roi lorsqu'une des situations suivantes est présente&nbsp;:</p>${ul([
     'soit il existe un danger grave et imminent pour l\'intégrité physique ou mentale du mineur ou de la personne en situation de vulnérabilité visée, et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité&nbsp;;',
     'soit il y a des indices d\'un danger sérieux et réel que d\'autres mineurs ou personnes en situation de vulnérabilité telles que visées ci-dessus soient victimes d\'une des infractions prévues aux articles précités et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité.'])}<p style="margin-top:10px"><b>§&nbsp;2.</b> Il n'y a pas d'infraction lorsqu'une personne qui, par état ou par profession, est dépositaire de secrets, communique ceux-ci dans le cadre d'une concertation organisée soit par ou en vertu d'une loi, soit moyennant une autorisation motivée du procureur du Roi.</p><p><b>§&nbsp;3.</b> Les paragraphes 1<sup>er</sup> et 2 ne s'appliquent pas à l'avocat en ce qui concerne la communication d'informations confidentielles de son client lorsque ces informations sont susceptibles d'exposer son client à des poursuites pénales.</p>`, 'body xs white-li')}
-  ${pnum(11)}
+  ${pnum(10)}
 `);
 
 // p.13 Je fais appel
@@ -319,7 +302,7 @@ page(C.white, `
   ${headIcon(58, 360, `Je fais appel à d’autres intervenants`)}
   ${box(`left:116px;top:466px;width:424px`, `<p>À tout moment, je peux appeler l'équipe SOS Enfants ou le SAJ pour demander conseil concernant une situation de maltraitance et les démarches à suivre, et cela sans donner l'identité des personnes concernées.</p>`, 'body')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
-  ${pnum(12)}
+  ${pnum(11)}
 `);
 
 // p.14 SOS Enfants Huy
@@ -330,7 +313,7 @@ page(C.white, `
     'La <b>mission de conseil</b> s\'adresse à tout type de personne (professionnelle ou non) qui se retrouve confrontée à une potentielle situation de maltraitance et qui s\'interroge sur le comment faire. Cette demande de conseil peut se faire de façon anonyme.',
     'La <b>mission thérapeutique</b> débute par une évaluation de la situation et la mise en place de l\'accompagnement du jeune et de son entourage, en vue du traitement de la situation et de la reconstruction d\'un cadre de vie et relationnel sécurisant, favorisant son développement.',
     'La <b>mission de diagnostic pluridisciplinaire</b> s\'opère uniquement à la demande du SAJ ou du SPJ, pour répondre à des questions du vécu potentiellement maltraitant du jeune, des compétences parentales et des issues proposées.'])}<p style="margin-top:12px">L'équipe SOS Enfants appuie ses interventions sur les capacités mobilisatrices de la famille. L'état du jeune est toujours l'indicateur prépondérant. Elle offre ses services gratuitement et de façon ambulatoire sur tout le territoire de l'arrondissement judiciaire de Liège – division Huy.</p><p>Si je suis confronté à une situation de maltraitance, je peux contacter l'équipe SOS Enfants pour bénéficier de la mission de conseil. L'équipe m'accompagnera vers la solution la plus appropriée de prise en charge de la situation de maltraitance.</p>`, 'body sm')}
-  ${pnum(13)}
+  ${pnum(12)}
 `);
 
 // p.15 SAJ
@@ -339,7 +322,7 @@ page(C.white, `
   ${lineDot(200)}
   ${H(`LE SERVICE DE L’AIDE À LA JEUNESSE (SAJ)`, `left:126px;top:189px`, 'h3 lg')}
   ${box(`left:58px;top:230px;width:480px`, `<p>Le SAJ est un service public qui est sollicité à la demande et avec l'accord des jeunes et de leur famille dans le cadre de «&nbsp;l'aide volontaire&nbsp;» (ou «&nbsp;consentie&nbsp;»). Il intervient auprès des jeunes (0-18 ans) en difficulté ou en danger ainsi qu'auprès des personnes qui éprouvent des difficultés dans leurs obligations parentales.</p><p>L'aide apportée par le SAJ est une aide spécialisée, c'est-à-dire complémentaire et supplétive à l'aide sociale générale (CPAS, CPMS, CPSE, ONE, AMO…).</p><p>Un des objectifs de l'aide proposée par le SAJ est de trouver avec la collaboration du jeune et de sa famille une solution aux problématiques et ce afin d'éviter le recours à l'aide contrainte (le tribunal de la jeunesse et le SPJ).</p><p>Le SAJ peut être interpellé par toute personne, service, professionnel qui éprouve une inquiétude pour un jeune. Selon le principe de transparence, le SAJ informe les intéressés du contenu de l'information tout comme l'intervenant social (délégué) annonce préalablement ses visites à domicile.</p><p>Le SAJ n'intervient pas sur base d'informations anonymes mais sur base d'éléments concrets et écrits qui peuvent être consultés (comme toutes les pièces du dossier) par les intéressés à l'exception des pièces qualifiées confidentielles communiquées au SAJ par les autorités judiciaires.</p>`, 'body sm')}
-  ${pnum(14)}
+  ${pnum(13)}
 `);
 
 // p.16 SAJ suite
@@ -352,7 +335,7 @@ page(C.white, `
     'interpeller et coordonner les actions des services et intervenants,',
     'confier un jeune avec son accord et celui de ses parents à la famille élargie, à une famille d\'accueil ou à une institution.'])}<p style="margin-top:18px">Toute mesure d'aide prise à l'égard d'un jeune est actée par écrit, il s'agit d'un programme d'aide élaboré par le conseiller du SAJ. Celui-ci reprend l'accord négocié avec le jeune (s'il est âgé de plus de 12 ans) et les personnes qui détiennent l'autorité parentale.</p><p>Si la famille et le SAJ ne parviennent pas à un accord et que le danger persiste, le SAJ renvoie le dossier au Procureur du Roi qui estimera l'opportunité de saisir le tribunal de la jeunesse. Les mesures décidées par le tribunal de la jeunesse seront appliquées par le Service de Protection de la Jeunesse (SPJ).</p>`, 'body spaced')}
   ${blocks([[378, 700, 80, 127, C.coral], [458, 700, 125, 127, C.deep]])}
-  ${pnum(15)}
+  ${pnum(14)}
 `);
 
 // p.17 Coordonnées
@@ -377,7 +360,7 @@ page(C.mint, `
     ${crow('pin', 'Quai d’Arona, 4 | 4500 Huy')}${crow('mail', '<u>famille.liege@just.fgov.be</u>')}
   `, 'contacts')}
   ${blocks([[0, 700, 100, 127, C.deep]])}
-  ${pnum(16, C.ink)}
+  ${pnum(15, C.ink)}
 `);
 
 
@@ -441,6 +424,9 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .coord{font-family:Outfit;font-weight:500;font-size:77px;line-height:1;letter-spacing:-2px}
 .exc{font-family:Outfit;font-weight:600;font-size:44px;letter-spacing:2px}
 .toc{font-family:Outfit;color:${C.ink}}
+.toc.compact .toc0{margin:12px 0 7px;font-size:17px}
+.toc.compact .toc1{margin:3px 0;font-size:15px}
+.toc.compact .toc2{font-size:13.8px}
 .toc0{display:flex;font-family:Spartan;font-weight:700;font-size:18.5px;line-height:1.22;margin:16px 0 10px}
 .toc0 .tp{font-family:Outfit;font-weight:600;font-size:14px;width:108px;flex:none;padding-top:2px}
 .toc1{display:flex;font-size:16px;line-height:1.3;margin:5px 0}
