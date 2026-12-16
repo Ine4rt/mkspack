@@ -1,0 +1,5 @@
+config.php
+data/*.jpg
+data/*.tmp
+data/.latest_*
+data/log*.txt

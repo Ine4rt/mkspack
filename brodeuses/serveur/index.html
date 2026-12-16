@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brodeuses">
+  <title>Brodeuses</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Brodeuses</h1>
+    <span id="conn" class="conn" title="Connexion au serveur"></span>
+    <button id="btn-settings" class="icon-btn" aria-label="Réglages" hidden>⚙</button>
+  </header>
+
+  <!-- Écran de connexion -->
+  <section id="login" class="login" hidden>
+    <form id="login-form">
+      <p>Entrez le code d'accès de l'atelier</p>
+      <input id="login-code" type="password" inputmode="text" autocomplete="current-password" placeholder="Code" required>
+      <button type="submit" class="btn primary">Se connecter</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Bandeau notifications -->
+  <div id="notif-banner" class="banner" hidden>
+    <span id="notif-banner-text">Recevez une alerte quand une machine s'arrête.</span>
+    <button id="btn-notif" class="btn primary small">Activer les notifications</button>
+    <button id="btn-banner-close" class="icon-btn" aria-label="Masquer">✕</button>
+  </div>
+
+  <!-- Les 3 cartes -->
+  <main id="cards" class="cards" hidden></main>
+
+  <template id="card-tpl">
+    <article class="card">
+      <div class="media" role="button" tabindex="0" aria-label="Agrandir l'image">
+        <img class="photo" alt="Dernière photo" decoding="async">
+        <img class="live" alt="Vidéo en direct" hidden>
+        <div class="media-empty">Pas encore de photo</div>
+        <span class="live-tag" hidden>● DIRECT</span>
+        <span class="cam-offline" hidden>Caméra hors ligne</span>
+        <button class="close-full icon-btn" aria-label="Fermer" hidden>✕</button>
+      </div>
+      <div class="info">
+        <div class="row">
+          <h2 class="name"></h2>
+          <span class="badge"></span>
+        </div>
+        <div class="since"></div>
+        <div class="meta">
+          <span class="photo-time"></span>
+          <span class="power"></span>
+        </div>
+        <div class="live-row" hidden>
+          <button class="btn small live-toggle">Voir en direct</button>
+          <a class="live-link" target="_blank" rel="noopener">Ouvrir le direct</a>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <!-- Réglages -->
+  <dialog id="settings" class="sheet">
+    <form method="dialog" class="sheet-inner" id="settings-form">
+      <h2>Réglages</h2>
+      <h3>Noms des machines</h3>
+      <div id="names"></div>
+      <h3>Notifications</h3>
+      <p id="notif-state" class="muted"></p>
+      <div class="btn-col">
+        <button type="button" id="btn-notif-2" class="btn primary">Activer les notifications</button>
+        <button type="button" id="btn-notif-test" class="btn">Envoyer une notification de test</button>
+        <button type="button" id="btn-notif-off" class="btn">Désactiver sur ce téléphone</button>
+      </div>
+      <h3>Vidéo en direct</h3>
+      <label class="check"><input type="checkbox" id="opt-autolive"> Passer automatiquement en direct quand je suis à l'atelier</label>
+      <h3>Compte</h3>
+      <div class="btn-col">
+        <button type="button" id="btn-logout" class="btn danger">Se déconnecter</button>
+        <button value="close" class="btn">Fermer</button>
+      </div>
+      <p class="muted small" id="version"></p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
