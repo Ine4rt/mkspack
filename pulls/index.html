@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulls rhétos à imprimer</title>
+<meta name="claude:search" content="Liste de pulls à imprimer, triée par taille, avec le surnom en grand. On touche une ligne pour la marquer imprimée et elle disparaît de la liste. Checklist d'impression textile, suivi de production.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fa);--mut:light-dark(#5a6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#dfe4f2,#232a42);--blue:#1240e0;--ok:#0f9d58}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px 16px 14px}
+.w{max-width:900px;margin:0 auto}
+h1{font:700 32px/1.05 "Space Grotesk",sans-serif;margin:0 0 10px}
+.prog{display:flex;align-items:center;gap:12px;font-weight:600}
+.bar{flex:1;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;transition:width .3s}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.tools .w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--zone);border-radius:10px;padding:3px}
+.seg button,.btn{font:600 15px Inter,sans-serif;border:0;background:none;color:var(--ink);padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+input[type=search]{flex:1 1 160px;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{background:var(--zone)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:0 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip b{font-weight:700}
+main{padding:6px 16px 120px}
+h2{font:700 22px "Space Grotesk",sans-serif;margin:22px 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 .sz{background:var(--blue);color:#fff;border-radius:8px;padding:2px 10px;min-width:56px;text-align:center}
+h2 small{font:500 15px Inter,sans-serif;color:var(--mut)}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:12px 4px;cursor:pointer;font:inherit;transition:opacity .25s,transform .25s}
+.row:hover{background:var(--zone)}
+.box{flex:none;width:34px;height:34px;border:2.5px solid var(--mut);border-radius:9px;display:grid;place-items:center}
+.box svg{width:22px;height:22px;opacity:0}
+.row.done .box{background:var(--ok);border-color:var(--ok)}.row.done .box svg{opacity:1}
+.row.done .nick{text-decoration:line-through;color:var(--mut)}
+.row.out{opacity:0;transform:translateX(40px)}
+.txt{flex:1}
+.nick{font:700 24px/1.1 "Space Grotesk",sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.who{color:var(--mut);font-size:14px;margin-top:2px}
+.tag{flex:none;font:700 18px "Space Grotesk",sans-serif;min-width:52px;text-align:center;padding:6px 8px;border-radius:8px;background:var(--zone)}
+.empty{text-align:center;color:var(--mut);padding:40px 0;font-size:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:600;transition:transform .2s;max-width:calc(100% - 32px)}
+#toast.on{transform:translate(-50%,0)}
+#toast button{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 14px;font:700 15px Inter,sans-serif;cursor:pointer}
+#sync{font-size:13px;opacity:.85;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Pulls à imprimer</h1>
+<div class="prog"><span id="cnt">0 / 0</span><div class="bar"><i id="fill" style="width:0"></i></div></div>
+<div id="sync">Sauvegarde en cours de connexion…</div>
+</div></header>
+<div class="tools"><div class="w">
+<div class="seg" role="group" aria-label="Trier">
+<button id="s-t" aria-pressed="true">Taille</button>
+<button id="s-s" aria-pressed="false">Surnom</button>
+<button id="s-c" aria-pressed="false">Classe</button>
+</div>
+<input id="q" type="search" placeholder="Chercher surnom, nom…" autocomplete="off">
+<button class="btn" id="showdone" aria-pressed="false">Voir imprimés</button>
+</div><div class="w chips" id="chips"></div></div>
+<main class="w" id="list"></main>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">Annuler</button></div>
+<script>
+{
+const DATA=[{"id": "bonfond-anne", "n": "Bonfond", "p": "Anne", "c": "6GT1", "s": "ANNE", "t": "M"}, {"id": "changeur-lucie", "n": "Changeur", "p": "Lucie", "c": "6GT1", "s": "LULU", "t": "M"}, {"id": "denis-hourlay-mickael", "n": "Denis Hourlay", "p": "Mickael", "c": "6GT1", "s": "MICKMICK", "t": "M"}, {"id": "liaturynskyi-oleksandr", "n": "Liaturynskyi", "p": "Oleksandr", "c": "6GT1", "s": "SACHA", "t": "L"}, {"id": "mascart-emma", "n": "Mascart", "p": "Emma", "c": "6GT1", "s": "EM &", "t": "L"}, {"id": "mundele-diwata-cristiana", "n": "Mundele Diwata", "p": "Cristiana", "c": "6GT1", "s": "TIANA", "t": "M"}, {"id": "wautlet-lara", "n": "Wautlet", "p": "Lara", "c": "6GT1", "s": "LARA", "t": "M"}, {"id": "bauraind-jules", "n": "Bauraind", "p": "Jules", "c": "6GT2", "s": "JUL", "t": "M"}, {"id": "colla-matteo", "n": "Colla", "p": "Mattéo", "c": "6GT2", "s": "MATTÉO", "t": "M"}, {"id": "deda-alexandre", "n": "Deda", "p": "Alexandre", "c": "6GT2", "s": "ALEX", "t": "L"}, {"id": "demy-sylvain", "n": "Démy", "p": "Sylvain", "c": "6GT2", "s": "DEM'S", "t": "M"}, {"id": "georis-maxence", "n": "Georis", "p": "Maxence", "c": "6GT2", "s": "MAURICE", "t": "M"}, {"id": "grosjean-camille", "n": "Grosjean", "p": "Camille", "c": "6GT2", "s": "CAMOUNE", "t": "L"}, {"id": "jamili-youcef", "n": "Jamili", "p": "Youcef", "c": "6GT2", "s": "83YOUSS", "t": "M"}, {"id": "marczewski-vadim", "n": "Marczewski", "p": "Vadim", "c": "6GT2", "s": "CAPTAINE GALOPIN", "t": "L"}, {"id": "mattart-nora", "n": "Mattart", "p": "Nora", "c": "6GT2", "s": "NONO", "t": "L"}, {"id": "meex-melody", "n": "Meex", "p": "Melody", "c": "6GT2", "s": "MELO", "t": "M"}, {"id": "mondin-tristan", "n": "Mondin", "p": "Tristan", "c": "6GT2", "s": "BOUDIN", "t": "L"}, {"id": "pastor-hugo", "n": "Pastor", "p": "Hugo", "c": "6GT2", "s": "PASTORED", "t": "M"}, {"id": "scholsem-mathys", "n": "Scholsem", "p": "Mathys", "c": "6GT2", "s": "MATHYS", "t": "S"}, {"id": "stroobants-melgares-geoffrey", "n": "Stroobants Melgares", "p": "Geoffrey", "c": "6GT2", "s": "EL NUMERO UNO", "t": "L"}, {"id": "tofan-sofia", "n": "Tofan", "p": "Sofia", "c": "6GT2", "s": "SOFIA", "t": "M"}, {"id": "verday-emilien", "n": "Verday", "p": "Emilien", "c": "6GT2", "s": "UNBISCUICUIT", "t": "L"}, {"id": "wuidar-eline", "n": "Wuidar", "p": "Eline", "c": "6GT2", "s": "ELINE", "t": "L"}, {"id": "baonville-robin", "n": "Baonville", "p": "Robin", "c": "6Q1", "s": "BAON", "t": "M"}, {"id": "colpin-sacha", "n": "Colpin", "p": "Sacha", "c": "6Q1", "s": "NOOPY", "t": "M"}, {"id": "grolet-lenny", "n": "Grolet", "p": "Lenny", "c": "6Q1", "s": "LEN4SKO", "t": "M"}, {"id": "massin-william", "n": "Massin", "p": "William", "c": "6Q1", "s": "WILLIAM", "t": "M"}, {"id": "bastin-maxence", "n": "Bastin", "p": "Maxence", "c": "6Q2", "s": "COINCOIN", "t": "M"}, {"id": "counerotte-justin", "n": "Counerotte", "p": "Justin", "c": "6Q2", "s": "LAYTI3", "t": "L"}, {"id": "dehalleux-noa", "n": "Dehalleux", "p": "Noa", "c": "6Q2", "s": "L&M4EVER", "t": "XL"}, {"id": "duwez-lucas", "n": "Duwez", "p": "Lucas", "c": "6Q2", "s": "SASUKE", "t": "M"}, {"id": "fogang-foka-mauricel", "n": "Fogang Foka", "p": "Mauricel", "c": "6Q2", "s": "BABA", "t": "XXL"}, {"id": "jehenson-ethan", "n": "Jehenson", "p": "Ethan", "c": "6Q2", "s": "EJCUTS", "t": "S"}, {"id": "lempereur-valentin", "n": "Lempereur", "p": "Valentin", "c": "6Q2", "s": "VALOU/ZZ", "t": "L"}, {"id": "nsabimana-diacre", "n": "Nsabimana", "p": "Diacre", "c": "6Q2", "s": "DIDA", "t": "S"}, {"id": "sneessens-martin", "n": "Sneessens", "p": "Martin", "c": "6Q2", "s": "MT", "t": "L"}, {"id": "wislez-thibaut", "n": "Wislez", "p": "Thibaut", "c": "6Q2", "s": "PITCHOU", "t": "M"}, {"id": "benhsain-nael", "n": "Benhsain", "p": "Naël", "c": "6Q3", "s": "ARALINOS", "t": "XL"}, {"id": "bruwier-lola", "n": "Bruwier", "p": "Lola", "c": "6Q3", "s": "LOLITA", "t": "L"}, {"id": "christiane-laura", "n": "Christiane", "p": "Laura", "c": "6Q3", "s": "LAURA", "t": "M"}, {"id": "collas-houna", "n": "Collas", "p": "Houna", "c": "6Q3", "s": "HOUN'S", "t": "L"}, {"id": "delhaze-amelie", "n": "Delhaze", "p": "Amélie", "c": "6Q3", "s": "MÉMÉ", "t": "L"}, {"id": "fedsoseew-lili", "n": "Fedsoseew", "p": "Lili", "c": "6Q3", "s": "LIL'S", "t": "L"}, {"id": "habeaux-eve", "n": "Habeaux", "p": "Eve", "c": "6Q3", "s": "EVE", "t": "M"}, {"id": "lacrosse-laly", "n": "Lacrosse", "p": "Laly", "c": "6Q3", "s": "LOUP'S", "t": "M"}, {"id": "lami-backir-wassima", "n": "Lami Backir", "p": "Wassima", "c": "6Q3", "s": "WASSIMA", "t": "M"}, {"id": "lebeau-olivia", "n": "Lebeau", "p": "Olivia", "c": "6Q3", "s": "OLIVETTE", "t": "M"}, {"id": "lemaire-eloise", "n": "Lemaire", "p": "Eloïse", "c": "6Q3", "s": "LA ROUSSETTE", "t": "M"}, {"id": "raquet-clara", "n": "Raquet", "p": "Clara", "c": "6Q3", "s": "CLARINETTE", "t": "L"}, {"id": "spitoni-noa", "n": "Spitoni", "p": "Noâ", "c": "6Q3", "s": "NOA", "t": "XL"}, {"id": "tarar-nazir-ahmed", "n": "Tarar Nazir", "p": "Ahmed", "c": "6Q3", "s": "ALI", "t": "M"}, {"id": "baczkowski-arwenn", "n": "Baczkowski", "p": "Arwenn", "c": "6TT1", "s": "AROU", "t": "L"}, {"id": "banneux-justine", "n": "Banneux", "p": "Justine", "c": "6TT1", "s": "JU'S", "t": "M"}, {"id": "burette-emeline", "n": "Burette", "p": "Emeline", "c": "6TT1", "s": "EM'LINE", "t": "M"}, {"id": "delcourt-flavie", "n": "Delcourt", "p": "Flavie", "c": "6TT1", "s": "FLA", "t": "S"}, {"id": "evrard-gabriel", "n": "Evrard", "p": "Gabriel", "c": "6TT1", "s": "GAB", "t": "L"}, {"id": "gueldre-eliott", "n": "Gueldre", "p": "Eliott", "c": "6TT1", "s": "LE ROUX", "t": "XL"}, {"id": "istas-juliette", "n": "Istas", "p": "Juliette", "c": "6TT1", "s": "JUJU", "t": "S"}, {"id": "nadin-chloe", "n": "Nadin", "p": "Chloé", "c": "6TT1", "s": "CAILLOU", "t": "S"}, {"id": "paquay-chloee", "n": "Paquay", "p": "Chloée", "c": "6TT1", "s": "CHLOÉÉÉÉÉÉÉÉÉÉE", "t": "L"}, {"id": "van-brussel-manon", "n": "Van Brussel", "p": "Manon", "c": "6TT1", "s": "MANON.BBL", "t": "M"}, {"id": "vanguestaine-margaux", "n": "Vanguestaine", "p": "Margaux", "c": "6TT1", "s": "GAUXMAR", "t": "M"}, {"id": "vanhoof-zoe", "n": "Vanhoof", "p": "Zoé", "c": "6TT1", "s": "ZOWÉ", "t": "S"}, {"id": "vigreux-emma", "n": "Vigreux", "p": "Emma", "c": "6TT1", "s": "M'S", "t": "M"}, {"id": "weber-celia", "n": "Wéber", "p": "Célia", "c": "6TT1", "s": "CÉCÉ", "t": "XS"}, {"id": "wintgens-clara", "n": "Wintgens", "p": "Clara", "c": "6TT1", "s": "CLA", "t": "M"}, {"id": "bourdouxhe-yanis", "n": "Bourdouxhe", "p": "Yanis", "c": "6TT2B", "s": "ANKO", "t": "L"}, {"id": "cabo-justin", "n": "Cabo", "p": "Justin", "c": "6TT2B", "s": "CABZ", "t": "XL"}, {"id": "d-attardi-victor", "n": "D'Attardi", "p": "Victor", "c": "6TT2B", "s": "MISTER D'ATTORDI", "t": "L"}, {"id": "dogne-come", "n": "Dogné", "p": "Côme", "c": "6TT2B", "s": "QWAAK", "t": "S"}, {"id": "goemaere-theo", "n": "Goemaere", "p": "Théo", "c": "6TT2B", "s": "LE GOEMS", "t": "XXL"}, {"id": "kauffman-matheo", "n": "Kauffman", "p": "Mathéo", "c": "6TT2B", "s": "MATHFLASH", "t": "M"}, {"id": "leclercq-fabien", "n": "Leclercq", "p": "Fabien", "c": "6TT2A", "s": "FAB", "t": "M"}, {"id": "philippe-emilien", "n": "Philippe", "p": "Emilien", "c": "6TT2A", "s": "EMIL_", "t": "L"}, {"id": "pigneur-louis", "n": "Pigneur", "p": "Louis", "c": "6TT2A", "s": "LOUIS_", "t": "L"}, {"id": "remacle-thibaut", "n": "Remacle", "p": "Thibaut", "c": "6TT2A", "s": "THIBZ", "t": "M"}, {"id": "reysenn-julien", "n": "Reysenn", "p": "Julien", "c": "6TT2A", "s": "JULIEN_", "t": "L"}, {"id": "rixhon-alex", "n": "Rixhon", "p": "Alex", "c": "6TT2A", "s": "SEA YOU LEATER", "t": "S"}, {"id": "sanfilippo-melina", "n": "Sanfilippo", "p": "Mélina", "c": "6TT2A", "s": "MELI", "t": "S"}, {"id": "spitoni-lois", "n": "Spitoni", "p": "Loïs", "c": "6TT2A", "s": "LOIS", "t": "M"}, {"id": "squelin-maxime", "n": "Squelin", "p": "Maxime", "c": "6TT2A", "s": "MAXIME_", "t": "L"}, {"id": "thomas-theo", "n": "Thomas", "p": "Théo", "c": "6TT2A", "s": "TANA THOMAS", "t": "S"}, {"id": "stunz-matheo", "n": "Stunz", "p": "Mathéo", "c": "7P1", "s": "MATHEO", "t": "M"}, {"id": "coppenolle-noe", "n": "Coppenolle", "p": "Noé", "c": "7P2", "s": "NOÉ", "t": "L"}, {"id": "poncelet-terry", "n": "Poncelet", "p": "Terry", "c": "7P2", "s": "TETE", "t": "L"}, {"id": "reinier-yanis", "n": "Reinier", "p": "Yanis", "c": "7P2", "s": "YANIS", "t": "L"}, {"id": "sepult-corentin", "n": "Sépult", "p": "Corentin", "c": "7P2", "s": "CORENTIN", "t": "XL"}, {"id": "bovy-evann", "n": "Bovy", "p": "Evann", "c": "7P5", "s": "YVOB", "t": "L"}, {"id": "grolet-mattheo", "n": "Grolet", "p": "Matthéo", "c": "7P5", "s": "M4SKO", "t": "L"}, {"id": "huysmans-cedrik", "n": "Huysmans", "p": "Cédrik", "c": "7P5", "s": "CHUYS", "t": "L"}, {"id": "lawarree-nolan", "n": "Lawarrée", "p": "Nolan", "c": "7P5", "s": "LAWA", "t": "L"}, {"id": "marky-maxime", "n": "Marky", "p": "Maxime", "c": "7P5", "s": "MOWGLI", "t": "L"}, {"id": "roth-noa", "n": "Roth", "p": "Noa", "c": "7P5", "s": "DOUDOU", "t": "M"}];
+const ORDER=['XS','S','M','L','XL','XXL'];
+const rank=t=>{const i=ORDER.indexOf(t);return i<0?99:i};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const KEY='pulls-imprimes-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let merged=false,sort='t',showDone=false,size='',q='',db=null,lastId=null,tt;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const cmp=(a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'});
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function rowHtml(d){const k=!!done[d.id];return `<button class="row${k?' done':''}" data-id="${esc(d.id)}" aria-pressed="${k}"><span class="box">${CHECK}</span><span class="txt"><div class="nick">${esc(d.s||'—')}</div><div class="who">${esc(d.p)} ${esc(d.n)} · ${esc(d.c)}</div></span><span class="tag">${esc(d.t)}</span></button>`}
+function render(){
+  const total=DATA.length,n=DATA.filter(d=>done[d.id]).length;
+  $('cnt').textContent=`${n} / ${total} imprimés`;$('fill').style.width=(n/total*100)+'%';
+  const sizes=[...new Set(DATA.map(d=>d.t))].sort((a,b)=>rank(a)-rank(b));
+  $('chips').innerHTML=[['','Toutes',DATA.filter(d=>!done[d.id]).length],...sizes.map(s=>[s,s,DATA.filter(d=>d.t===s&&!done[d.id]).length])].map(([v,l,c])=>`<button class="chip" data-s="${esc(v)}" aria-pressed="${size===v}">${esc(l)} <b>${c}</b></button>`).join('');
+  const qq=q.trim().toLowerCase();
+  let rows=DATA.filter(d=>(showDone?done[d.id]:!done[d.id])&&(!size||d.t===size)&&(!qq||(d.s+' '+d.p+' '+d.n+' '+d.c).toLowerCase().includes(qq)));
+  const by={t:(a,b)=>rank(a.t)-rank(b.t)||cmp(a.s,b.s),s:(a,b)=>cmp(a.s,b.s),c:(a,b)=>cmp(a.c,b.c)||cmp(a.s,b.s)}[sort];
+  rows.sort(by);
+  if(!rows.length){$('list').innerHTML=`<p class="empty">${showDone?'Rien d’imprimé pour l’instant.':(n===total?'Tout est imprimé 🎉':'Aucun résultat.')}</p>`;return}
+  if(sort==='s'){$('list').innerHTML=rows.map(rowHtml).join('');return}
+  const key=sort==='t'?'t':'c',groups=[];
+  for(const d of rows){const g=groups[groups.length-1];if(g&&g.k===d[key])g.r.push(d);else groups.push({k:d[key],r:[d]})}
+  $('list').innerHTML=groups.map(g=>`<h2><span class="sz">${esc(g.k)}</span><small>${g.r.length} pull${g.r.length>1?'s':''}</small></h2>`+g.r.map(rowHtml).join('')).join('');
+}
+async function write(id,val){
+  saveLocal();
+  if(!db)return;
+  try{if(val)await db.doc('printed/'+id).set({done:true,at:Date.now()});else await db.doc('printed/'+id).delete();setSync(true)}
+  catch(e){$('sync').textContent='⚠ Non sauvegardé en ligne (gardé sur cet appareil)'}
+}
+function toggle(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return;
+  const val=!done[id];
+  if(val)done[id]=1;else delete done[id];
+  write(id,val);
+  const el=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if(el){el.classList.toggle('done',val);el.classList.add('out');setTimeout(render,220)}else render();
+  lastId=id;
+  $('tmsg').textContent=(val?'Imprimé : ':'Remis : ')+(d.s||d.p);
+  $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4000);
+}
+function setSync(ok){$('sync').textContent=ok?'✓ Sauvegardé en ligne, sur tous tes appareils':'Sauvegardé sur cet appareil uniquement'}
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)toggle(r.dataset.id)});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){size=c.dataset.s;render()}});
+for(const k of['t','s','c'])$('s-'+k).addEventListener('click',()=>{sort=k;for(const j of['t','s','c'])$('s-'+j).setAttribute('aria-pressed',j===k);render()});
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('showdone').addEventListener('click',e=>{showDone=!showDone;e.currentTarget.setAttribute('aria-pressed',showDone);e.currentTarget.textContent=showDone?'Voir à imprimer':'Voir imprimés';render()});
+$('undo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;toggle(id);$('toast').classList.remove('on')}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...DATA].sort((a,b)=>rank(a.t)-rank(b.t)||cmp(a.s,b.s)).map(d=>({Taille:d.t,Surnom:d.s,Prénom:d.p,Nom:d.n,Classe:d.c,Imprimé:done[d.id]?'oui':'non'}))));
+render();
+const timer=setTimeout(()=>{if(!db)setSync(false)},10000);
+window.claude?.use?.('db').then(x=>{
+  if(!x){clearTimeout(timer);setSync(false);return}
+  db=x;
+  db.collection('printed').onSnapshot(snap=>{
+    clearTimeout(timer);
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    const remote={};for(const s of snap.docs)if(s.data()?.done)remote[s.id]=1;
+    // push local-only ticks made before connection
+    if(!merged&&!snap.metadata?.fromCache){merged=true;for(const id in done)if(!remote[id]){remote[id]=1;db.doc('printed/'+id).set({done:true,at:Date.now()}).catch(()=>{})}}
+    done=remote;saveLocal();setSync(true);render();
+  },()=>{clearTimeout(timer);setSync(false)});
+}).catch(()=>{clearTimeout(timer);setSync(false)});
+if(!window.claude?.use){clearTimeout(timer);setSync(false)}
+}
+</script>
+</body>
+</html>
