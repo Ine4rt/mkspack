@@ -78,12 +78,16 @@ const ORDER=['XS','S','M','L','XL','XXL'];
 const rank=t=>{const i=ORDER.indexOf(t);return i<0?99:i};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
-const KEY='pulls-imprimes-v1';
-let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-let merged=false,sort='t',showDone=false,size='',q='',db=null,lastId=null,tt;
+const KEY='pulls-imprimes-v2',OLD='pulls-imprimes-v1';
+// L[id]={d:imprimé?,at:heure,s:envoyé au serveur?}. L'ancienne clé v1 n'est jamais effacée (copie de secours).
+let L={};
+try{L=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(OLD)||'{}');for(const id in o)if(o[id]&&!L[id])L[id]={d:true,at:1,s:false}}catch(e){}
+let done={};const derive=()=>{done={};for(const id in L)if(L[id].d)done[id]=1};derive();
+let live=false,sort='t',showDone=false,size='',q='',db=null,lastId=null,tt;
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const cmp=(a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'});
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
 function rowHtml(d){const k=!!done[d.id];return `<button class="row${k?' done':''}" data-id="${esc(d.id)}" aria-pressed="${k}"><span class="box">${CHECK}</span><span class="txt"><div class="nick">${esc(d.s||'—')}</div><div class="who">${esc(d.p)} ${esc(d.n)} · ${esc(d.c)}</div></span><span class="tag">${esc(d.t)}</span></button>`}
 function render(){
   const total=DATA.length,n=DATA.filter(d=>done[d.id]).length;
@@ -100,16 +104,17 @@ function render(){
   for(const d of rows){const g=groups[groups.length-1];if(g&&g.k===d[key])g.r.push(d);else groups.push({k:d[key],r:[d]})}
   $('list').innerHTML=groups.map(g=>`<h2><span class="sz">${esc(g.k)}</span><small>${g.r.length} pull${g.r.length>1?'s':''}</small></h2>`+g.r.map(rowHtml).join('')).join('');
 }
-async function write(id,val){
-  saveLocal();
-  if(!db)return;
-  try{if(val)await db.doc('printed/'+id).set({done:true,at:Date.now()});else await db.doc('printed/'+id).delete();setSync(true)}
-  catch(e){$('sync').textContent='⚠ Non sauvegardé en ligne (gardé sur cet appareil)'}
+let busy=false;
+async function flush(){
+  if(!db||busy)return;busy=true;
+  try{for(const id in L){const e=L[id];if(e.s)continue;const at=e.at;
+    try{await db.doc('printed/'+id).set({done:e.d,at});if(L[id]&&L[id].at===at){L[id].s=true;saveLocal()}}catch(err){}
+  }}finally{busy=false;status()}
 }
+function write(id,val){L[id]={d:val,at:Date.now(),s:false};saveLocal();derive();status();flush()}
 function toggle(id){
   const d=DATA.find(x=>x.id===id);if(!d)return;
   const val=!done[id];
-  if(val)done[id]=1;else delete done[id];
   write(id,val);
   const el=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
   if(el){el.classList.toggle('done',val);el.classList.add('out');setTimeout(render,220)}else render();
@@ -117,7 +122,11 @@ function toggle(id){
   $('tmsg').textContent=(val?'Imprimé : ':'Remis : ')+(d.s||d.p);
   $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4000);
 }
-function setSync(ok){$('sync').textContent=ok?'✓ Sauvegardé en ligne, sur tous tes appareils':'Sauvegardé sur cet appareil uniquement'}
+function status(){
+  const n=Object.values(L).filter(e=>!e.s).length;
+  $('sync').textContent=!db?(n?`⚠ ${n} coche${n>1?'s':''} gardée${n>1?'s':''} sur cet appareil seulement (pas encore en ligne)`:'Connexion à la sauvegarde en ligne…')
+    :n?`⏳ ${n} coche${n>1?'s':''} en cours d’envoi… garde la page ouverte`:(live?'✓ Tout est sauvegardé en ligne':'Connexion à la sauvegarde en ligne…');
+}
 $('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)toggle(r.dataset.id)});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){size=c.dataset.s;render()}});
 for(const k of['t','s','c'])$('s-'+k).addEventListener('click',()=>{sort=k;for(const j of['t','s','c'])$('s-'+j).setAttribute('aria-pressed',j===k);render()});
@@ -126,20 +135,25 @@ $('showdone').addEventListener('click',e=>{showDone=!showDone;e.currentTarget.se
 $('undo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;toggle(id);$('toast').classList.remove('on')}});
 addEventListener('claude:export',e=>e.detail.setRows('#list',[...DATA].sort((a,b)=>rank(a.t)-rank(b.t)||cmp(a.s,b.s)).map(d=>({Taille:d.t,Surnom:d.s,Prénom:d.p,Nom:d.n,Classe:d.c,Imprimé:done[d.id]?'oui':'non'}))));
 render();
-const timer=setTimeout(()=>{if(!db)setSync(false)},10000);
+status();
+setInterval(flush,15000);
 window.claude?.use?.('db').then(x=>{
-  if(!x){clearTimeout(timer);setSync(false);return}
+  if(!x){status();return}
   db=x;
   db.collection('printed').onSnapshot(snap=>{
-    clearTimeout(timer);
-    if(snap.metadata?.fromCache&&!snap.docs.length)return;
-    const remote={};for(const s of snap.docs)if(s.data()?.done)remote[s.id]=1;
-    // push local-only ticks made before connection
-    if(!merged&&!snap.metadata?.fromCache){merged=true;for(const id in done)if(!remote[id]){remote[id]=1;db.doc('printed/'+id).set({done:true,at:Date.now()}).catch(()=>{})}}
-    done=remote;saveLocal();setSync(true);render();
-  },()=>{clearTimeout(timer);setSync(false)});
-}).catch(()=>{clearTimeout(timer);setSync(false)});
-if(!window.claude?.use){clearTimeout(timer);setSync(false)}
+    const cache=!!snap.metadata?.fromCache,seen={};
+    for(const s of snap.docs){const r=s.data()||{},id=s.id,e=L[id];seen[id]=1;
+      const rd=r.done!==false,rat=+r.at||0;
+      // une coche locale pas encore envoyée et plus récente gagne toujours
+      if(e&&!e.s&&e.at>=rat)continue;
+      L[id]={d:rd,at:rat,s:true};
+    }
+    // effacé sur le serveur par l'ancienne version = décoché ailleurs (seulement avec des données fraîches)
+    if(!cache)for(const id in L)if(L[id].s&&!seen[id])L[id].d=false;
+    if(!cache)live=true;
+    saveLocal();derive();render();status();if(!cache)flush();
+  },()=>status());
+}).catch(()=>status());
 }
 </script>
 </body>
