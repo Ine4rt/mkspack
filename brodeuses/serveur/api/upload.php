@@ -52,7 +52,12 @@ db()->prepare('UPDATE machines SET camera_last_seen = ?, photo_ts = ?, camera_lo
 $watched = (int) setting_get('last_view', '0') > $now - VIEWER_TIMEOUT_S;
 $next = $watched ? CAMERA_INTERVAL_ACTIVE_MS : CAMERA_INTERVAL_IDLE_MS;
 
-json_out_and_continue(['ok' => true, 'next_ms' => $next]);
+$resp = ['ok' => true, 'next_ms' => $next];
+$fw = firmware_version();
+if ($fw !== null) {
+    $resp['fw'] = $fw; // la caméra se met à jour si sa version est différente
+}
+json_out_and_continue($resp);
 
 // Après la réponse : levée d'alerte éventuelle + vérification des autres appareils
 if ($m) {

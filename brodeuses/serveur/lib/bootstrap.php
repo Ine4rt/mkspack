@@ -186,6 +186,17 @@ function app_log(string $msg): void
     @file_put_contents($file, date('Y-m-d H:i:s') . ' ' . $msg . "\n", FILE_APPEND | LOCK_EX);
 }
 
+/** Version du firmware caméra proposée en mise à jour (firmware/version.txt), ou null. */
+function firmware_version(): ?string
+{
+    $file = APP_ROOT . '/firmware/version.txt';
+    if (!is_file($file) || !is_file(APP_ROOT . '/firmware/camera.bin')) {
+        return null;
+    }
+    $v = trim((string) file_get_contents($file));
+    return preg_match('/^[0-9A-Za-z.\-]{1,20}$/', $v) ? $v : null;
+}
+
 /** Toute exception non gérée renvoie un JSON propre (et est notée dans data/log.txt). */
 set_exception_handler(function (Throwable $e): void {
     app_log('ERREUR ' . get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());

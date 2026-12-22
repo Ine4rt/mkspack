@@ -23,8 +23,11 @@ brodeuses/
 ├── README.md                     ← ce guide
 ├── TESTS.md                      ← checklist de tests
 ├── firmware/
-│   └── timer_camera_brodeuse/
-│       └── timer_camera_brodeuse.ino   ← firmware des caméras (Arduino)
+│   ├── timer_camera_brodeuse/
+│   │   └── timer_camera_brodeuse.ino   ← code source du firmware des caméras (Arduino)
+│   └── binaires/
+│       ├── camera-brodeuse-1.1.0-complet.bin      ← à flasher par USB (1re installation)
+│       └── camera-brodeuse-1.1.0-mise-a-jour.bin  ← pour les mises à jour par Wi-Fi
 ├── shelly/
 │   └── brodeuse_shelly.js        ← script des prises Shelly
 └── serveur/                      ← TOUT ce dossier part sur One.com
@@ -45,7 +48,9 @@ brodeuses/
     │   ├── login.php             ← connexion / déconnexion
     │   ├── machines.php          ← renommer une machine
     │   ├── subscribe.php         ← abonnement aux notifications
-    │   └── cron.php              ← vérification « hors ligne » (tâche planifiée, facultatif)
+    │   ├── cron.php              ← vérification « hors ligne » (tâche planifiée, facultatif)
+    │   └── firmware.php          ← mise à jour des caméras par Wi-Fi
+    ├── firmware/                 ← y déposer camera.bin + version.txt pour mettre à jour les caméras
     ├── lib/                      ← code commun (base, connexion, push, surveillance)
     ├── sql/schema.sql            ← création des tables
     ├── data/                     ← latest_1.jpg, latest_2.jpg, latest_3.jpg + log.txt
@@ -142,51 +147,87 @@ Comptez environ 2 heures la première fois. Suivez les étapes dans l'ordre.
 
 Les cartes indiquent « Hors ligne » tant que les prises n'ont pas été installées : c'est normal.
 
-### Étape 6 — Flasher les caméras (Timer Camera X)
+### Étape 6 — Installer les caméras (Timer Camera X)
 
-**Préparer l'Arduino IDE (une seule fois)**
+Le **même fichier** sert pour les 3 caméras. Le Wi-Fi, le token et le numéro de caméra se règlent
+ensuite **depuis le téléphone**. Le câble USB n'est nécessaire qu'**une seule fois par caméra** :
+une caméra neuve contient le logiciel d'usine de M5Stack et n'accepte un nouveau logiciel que par USB.
+Ensuite, les mises à jour passent par le Wi-Fi.
 
-1. Installez **Arduino IDE 2** (arduino.cc/en/software).
-2. **Fichier > Préférences > URL de gestionnaire de cartes supplémentaires**, ajoutez :
-   `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
-3. **Outils > Carte > Gestionnaire de cartes**, cherchez **esp32** (par Espressif Systems), **Installer**.
-4. **Pilote USB** : branchez la caméra en USB-C (câble de *données*, pas seulement de charge).
-   Si aucun port n'apparaît dans **Outils > Port** :
-   - les Timer Camera X récentes utilisent une puce **CH9102** : installez le pilote
-     « CH9102 / CH343 » de WCH (lien dans la doc M5Stack de la Timer Camera X) ;
-   - certains exemplaires plus anciens utilisent une puce **FTDI** : installez le pilote
-     « FTDI VCP » (ftdichip.com > Drivers > VCP).
-   Sur Mac récent et Windows 11, il n'y a souvent rien à installer. Débranchez/rebranchez après installation.
+**6.1 — Copier le firmware dans la caméra (une fois, ~2 min par caméra)**
 
-**Pour chaque caméra (1, 2 puis 3)**
+Fichier à utiliser : `firmware/binaires/camera-brodeuse-1.1.0-complet.bin`
+(sur GitHub : ouvrez le fichier puis bouton **Download raw file**).
 
-1. Ouvrez `firmware/timer_camera_brodeuse/timer_camera_brodeuse.ino`.
-2. Modifiez le bloc **RÉGLAGES** en haut :
-   - `WIFI_SSID`, `WIFI_PASSWORD` : Wi-Fi de l'atelier (**2,4 GHz** ; l'ESP32 ne voit pas le 5 GHz) ;
-   - `SERVER_URL` : `https://brodeuses.ineart.be/api/upload.php` ;
-   - `DEVICE_TOKEN` : le même que dans `config.php` ;
-   - **`CAMERA_ID`** : `1`, `2` ou `3` — **à changer pour chaque caméra** !
-3. **Outils > Carte > esp32 > M5Stack-Timer-CAM** (si absente : « ESP32 Dev Module » avec
-   **Outils > PSRAM : Enabled**). **Outils > Port** : le port de la caméra.
-4. Bouton **Téléverser** (flèche →). Attendez « Done uploading / Écriture terminée ».
-5. **Outils > Moniteur série**, vitesse **115200** : vous devez voir
-   `Connecté ! IP locale : 192.168.x.x` puis `Photo envoyée : … octets`.
-6. Rechargez le dashboard : la photo de la machine apparaît.
-7. Montez la caméra sur le bras flexible, à ~30 cm au-dessus du cadre, alimentée en continu par USB-C.
-   Si l'image est à l'envers, changez `FLIP_VERTICAL` / `MIRROR_HORIZONTAL` et re-téléversez.
+Il vous faut **Chrome ou Edge** et un **câble USB-C qui transmet les données** (certains câbles ne
+font que charger).
 
-**Résolution conseillée** : **SVGA 800×600, qualité 12** (réglage par défaut). À 30 cm, on voit
-nettement le motif et un fil cassé ou une zone non brodée, pour ~35-60 Ko par photo. Si vous voulez
-plus de détails : `FRAMESIZE_XGA` (1024×768, ~60-100 Ko). Évitez plus haut : l'envoi toutes les
-2,5 s devient lourd pour le Wi-Fi et l'ESP32.
+- **Avec un téléphone Android** (à essayer, ça ne marche pas sur tous les modèles) : branchez la
+  caméra au téléphone avec un câble USB-C ↔ USB-C (ou un adaptateur OTG), ouvrez Chrome.
+  Si aucun port n'apparaît à l'étape « Connect », votre téléphone ne le permet pas : passez par un ordinateur.
+- **Avec un iPhone** : impossible (Safari ne sait pas parler aux appareils USB). Utilisez un ordinateur.
+- **Avec un ordinateur** (Windows, Mac, Linux, même emprunté pour 10 minutes) : branchez la caméra.
+  Si aucun port n'apparaît, installez le pilote « CH9102 » (page Téléchargements de M5Stack :
+  https://docs.m5stack.com/en/download) ; les exemplaires plus anciens utilisent une puce FTDI
+  (pilote « FTDI VCP »).
+
+Puis :
+1. Ouvrez **https://espressif.github.io/esptool-js/**
+2. **Baudrate** : 921600 (si erreur, réessayez avec 115200). Bouton **Connect**, choisissez le port
+   de la caméra (souvent « USB Serial », « CH9102 » ou « CP210x »), **Connexion**.
+3. Dans la zone *Program* : **Flash Address** `0x0`, choisissez le fichier
+   `camera-brodeuse-1.1.0-complet.bin`.
+4. Facultatif mais conseillé la première fois : **Erase Flash** (efface le logiciel d'usine).
+5. Bouton **Program**. Attendez 100 % puis « Leaving… / Hard resetting ».
+6. Débranchez la caméra, rebranchez-la sur un chargeur USB (5 V, 1 A minimum).
+
+**6.2 — Configurer la caméra depuis le téléphone**
+
+1. Au démarrage, la caméra crée un Wi-Fi nommé **`Brodeuse-cam-XXXX`** (le voyant clignote lentement).
+2. Sur le téléphone : Réglages > Wi-Fi > `Brodeuse-cam-XXXX`, mot de passe **`brodeuses`**.
+3. La page de configuration s'ouvre toute seule (sinon, ouvrez **http://192.168.4.1** dans le navigateur).
+   Si le téléphone dit « pas d'accès Internet », choisissez **Rester connecté**.
+4. Remplissez :
+   - **Wi-Fi de l'atelier** (choisissez-le dans la liste ; **2,4 GHz** uniquement) et son mot de passe ;
+   - **Numéro de la caméra** : 1, 2 ou 3, le même que la brodeuse et que la prise Shelly ;
+   - **Token** : le `DEVICE_TOKEN` de `config.php` (copiez-collez) ;
+   - **Adresse du serveur** : déjà remplie (`https://brodeuses.ineart.be/api/upload.php`).
+5. **Enregistrer et redémarrer**. Reconnectez le téléphone à votre Wi-Fi habituel, ouvrez le
+   dashboard : la photo de la machine apparaît dans la minute.
+6. Montez la caméra sur le bras flexible, à ~30 cm au-dessus du cadre, alimentée en continu.
+
+Si la caméra ne trouve pas le Wi-Fi (mot de passe faux, box éteinte), elle recrée `Brodeuse-cam-XXXX`
+pendant 3 minutes pour que vous puissiez corriger, puis réessaie. Pour changer la configuration plus
+tard (nouveau Wi-Fi, nouveau token) : depuis le Wi-Fi de l'atelier, ouvrez `http://IP_DE_LA_CAMERA/config`
+(l'IP est indiquée par le lien « Ouvrir le direct » du dashboard), entrez le token actuel : la caméra
+repasse en mode configuration.
+
+**6.3 — Mises à jour par Wi-Fi (plus jamais de câble)**
+
+Quand une nouvelle version du firmware est disponible (fichier `camera-brodeuse-X.Y.Z-mise-a-jour.bin`) :
+1. Renommez-le `camera.bin` et déposez-le par FTP dans le dossier `firmware/` du serveur.
+2. Dans ce même dossier, créez `version.txt` contenant uniquement le numéro, par ex. `1.2.0`.
+Chaque caméra le voit lors de son prochain envoi de photo, se met à jour et redémarre (~1 min).
+Une version qui échoue deux fois n'est plus retentée.
+
+**Résolution** : le firmware utilise **SVGA 800×600, qualité 12**. À 30 cm, on voit nettement le
+motif et un fil cassé ou une zone non brodée, pour ~35-60 Ko par photo. Plus haut (XGA 1024×768)
+alourdit l'envoi toutes les 2,5 s ; demandez-moi une version modifiée si besoin.
 
 **Mode économie (activé par défaut)** : quand personne ne regarde le dashboard, le serveur demande aux
 caméras une photo toutes les **30 s** au lieu de 2,5 s. Dès que vous ouvrez l'appli, elles repassent à
 2,5 s en moins de 30 s. Sans cela, 3 caméras × 50 Ko × toutes les 2,5 s ≈ **5 Go par jour** de trafic
 vers One.com. Pour garder 2,5 s en permanence : mettez `CAMERA_INTERVAL_IDLE_MS` à `2500` dans `config.php`.
 
-**Conseil** : dans votre box/routeur, faites une « réservation DHCP » pour chaque caméra (IP fixe). Ce
-n'est pas obligatoire : la caméra communique elle-même son IP au serveur pour le mode direct.
+**Conseil** : dans votre box, faites une « réservation DHCP » pour chaque caméra (IP fixe). Ce n'est
+pas obligatoire : la caméra communique elle-même son IP au serveur pour le mode direct.
+
+**Pour les bricoleurs : compiler soi-même** (Arduino IDE 2) — ajoutez l'URL de cartes
+`https://espressif.github.io/arduino-esp32/package_esp32_index.json`, installez « esp32 » d'Espressif,
+ouvrez `firmware/timer_camera_brodeuse/timer_camera_brodeuse.ino`, carte **M5Stack-Timer-CAM**,
+**Partition Scheme : Minimal SPIFFS (1.9MB APP with OTA)**, PSRAM **Enabled**, puis Téléverser.
+**Croquis > Exporter les binaires compilés** produit le fichier de mise à jour. Moniteur série à 115200
+pour voir ce que fait la caméra.
 
 ### Étape 7 — Prises Shelly et script
 
@@ -307,15 +348,17 @@ Chaque caméra diffuse une vraie vidéo sur le réseau local : `http://IP_CAMERA
 | Symptôme | Piste |
 |---|---|
 | `setup.php` affiche une page blanche / erreur 500 | `config.php` mal recopié (apostrophe manquante) ; version PHP < 8.1 |
-| Caméra : `Wi-Fi introuvable` en boucle | SSID/mot de passe, Wi-Fi 5 GHz uniquement, caméra trop loin de la box |
+| La caméra recrée `Brodeuse-cam-XXXX` en boucle | Mauvais mot de passe Wi-Fi, Wi-Fi 5 GHz uniquement, caméra trop loin de la box : reconnectez-vous-y et corrigez |
 | Caméra : `Envoi raté : HTTP 403` | `DEVICE_TOKEN` différent de `config.php` |
 | Caméra : `Envoi raté : HTTP -1` / `-11` | Connexion au serveur impossible : URL, HTTPS du sous-domaine, Wi-Fi faible (voir `X-RSSI`) |
-| Caméra : `Erreur d'initialisation caméra` | Mauvaise carte sélectionnée, PSRAM désactivée |
+| Caméra : `Erreur d'initialisation caméra` | Mauvaise carte sélectionnée, PSRAM désactivée (si compilé soi-même) |
+| Pas de Wi-Fi `Brodeuse-cam-XXXX` après le flash | Débranchez/rebranchez la caméra ; refaites le flash avec « Erase Flash » |
+| esptool-js : aucun port proposé | Câble « charge seule », pilote CH9102 manquant, ou téléphone non compatible |
 | Resets aléatoires de la caméra | Câble USB / alimentation trop faible : utilisez un bloc 5 V 1 A minimum |
 | Notification non reçue | ⚙ > notification de test ; iPhone : appli ouverte depuis l'icône ; Android : économie de batterie désactivée pour Chrome |
 | Fausses alertes d'arrêt | Augmentez `DELAI_ARRET_S` ou baissez `SEUIL_ARRET_W` |
 | Pas d'alerte d'arrêt | Seuils trop hauts : regardez la console du script Shelly |
 | Le journal | `data/log.txt` (téléchargeable par FTP) note les envois push et les erreurs |
 
-Ajouter la 4e prise plus tard : `NB_MACHINES` à `4` dans `config.php`, une 4e caméra avec
-`CAMERA_ID = 4`, un script Shelly avec `MACHINE_ID: 4`. La carte apparaît toute seule.
+Ajouter la 4e prise plus tard : `NB_MACHINES` à `4` dans `config.php`, une 4e caméra configurée
+avec le numéro 4, un script Shelly avec `MACHINE_ID: 4`. La carte apparaît toute seule.

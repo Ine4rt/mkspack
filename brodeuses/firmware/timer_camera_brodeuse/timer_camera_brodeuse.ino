@@ -8,11 +8,19 @@
  *        http://IP_CAMERA:81/stream    (flux seul)
  *        http://IP_CAMERA/             (petite page avec le flux)
  *        http://IP_CAMERA/capture      (une photo)
+ *        http://IP_CAMERA/config       (revenir en mode configuration)
+ *  - Configuration depuis le téléphone, sans modifier le code :
+ *    au premier démarrage, la caméra crée le Wi-Fi « Brodeuse-cam-XXXX »
+ *    (mot de passe : brodeuses). On s'y connecte, une page s'ouvre, on entre
+ *    le Wi-Fi de l'atelier, le token et le numéro de la caméra.
+ *  - Mises à jour automatiques par Wi-Fi : si un nouveau firmware est déposé
+ *    sur le serveur (dossier firmware/), la caméra l'installe toute seule.
  *  - Reconnexion Wi-Fi automatique, redémarrage si les envois échouent trop.
  *
- *  Carte à choisir dans l'Arduino IDE : « M5TimerCAM » (paquet esp32 d'Espressif)
- *  ou « ESP32 Dev Module » avec PSRAM : Enabled.
- *  Partition : « Huge APP (3MB No OTA) » ou défaut — les deux conviennent.
+ *  Le même firmware sert pour les 3 caméras.
+ *  Compilation (Arduino IDE) : carte « M5Stack-Timer-CAM »,
+ *  Partition Scheme : « Minimal SPIFFS (1.9MB APP with OTA) » (obligatoire
+ *  pour les mises à jour par Wi-Fi), PSRAM : Enabled.
  * =====================================================================
  */
 
@@ -21,23 +29,24 @@
 #include <WiFiClient.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <HTTPUpdate.h>
+#include <Preferences.h>
+#include <WebServer.h>
+#include <DNSServer.h>
 #include "esp_camera.h"
 #include "esp_http_server.h"
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
 
-// ======================= RÉGLAGES À MODIFIER =========================
+// ======================= RÉGLAGES (facultatifs) ======================
+// Le Wi-Fi, le token et le numéro de caméra se règlent depuis le téléphone.
+// Rien n'est obligatoire ici.
 
-// Wi-Fi de l'atelier (2,4 GHz uniquement : l'ESP32 ne voit pas le 5 GHz)
-const char* WIFI_SSID     = "NOM_DU_WIFI";
-const char* WIFI_PASSWORD = "MOT_DE_PASSE_WIFI";
+// Adresse du serveur proposée par défaut dans la page de configuration
+const char* DEFAULT_SERVER_URL = "https://brodeuses.ineart.be/api/upload.php";
 
-// Adresse du serveur et token (le même que DEVICE_TOKEN dans config.php)
-const char* SERVER_URL    = "https://brodeuses.ineart.be/api/upload.php";
-const char* DEVICE_TOKEN  = "COLLEZ_ICI_LE_DEVICE_TOKEN";
-
-// Numéro de la caméra = numéro de la brodeuse (1, 2 ou 3) — à changer pour chaque caméra !
-const int CAMERA_ID = 1;
+// Mot de passe du Wi-Fi de configuration « Brodeuse-cam-XXXX » (8 caractères minimum)
+const char* SETUP_AP_PASSWORD = "brodeuses";
 
 // Intervalle entre deux photos (ms). Le serveur peut le modifier (mode économie).
 uint32_t UPLOAD_INTERVAL_MS = 2500;
@@ -58,14 +67,15 @@ const bool MIRROR_HORIZONTAL = false;
 // Sécurité de fonctionnement
 const int  MAX_FAILS_BEFORE_REBOOT = 10;     // envois ratés d'affilée avant redémarrage
 const uint32_t WIFI_LOST_REBOOT_MS = 120000; // Wi-Fi perdu depuis 2 min => redémarrage
+const uint32_t WIFI_CONNECT_TIMEOUT_MS = 30000;
+const uint32_t PORTAL_TIMEOUT_MS = 180000;   // Wi-Fi introuvable : page de config ouverte 3 min, puis nouvel essai
 
 // Voyant rouge : clignote brièvement à chaque envoi réussi (false = toujours éteint)
 const bool LED_ACTIVITY = false;
 
 // =====================================================================
 
-
-#define FIRMWARE_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.1.0"
 
 // ---- Broches de la M5Stack Timer Camera X ----
 #define PWDN_GPIO_NUM    -1
@@ -87,6 +97,11 @@ const bool LED_ACTIVITY = false;
 #define LED_PIN           2
 #define BAT_HOLD_PIN     33   // maintient l'alimentation sur batterie
 
+// ---- Configuration enregistrée dans la caméra (mémoire flash) ----
+static Preferences prefs;
+static String cfgSsid, cfgPass, cfgToken, cfgServer;
+static int cfgId = 0;
+
 // ---- État global ----
 static httpd_handle_t streamHttpd = NULL;
 static httpd_handle_t webHttpd = NULL;
@@ -105,7 +120,45 @@ static uint32_t wifiLostSinceMs = 0;
 static uint32_t lastReconnectTryMs = 0;
 static int consecutiveFails = 0;
 static uint32_t uploadsOk = 0;
+static bool otaTried = false;        // une seule tentative de mise à jour par démarrage
 
+// =====================================================================
+//  Configuration (mémoire flash)
+// =====================================================================
+
+void loadConfig() {
+  prefs.begin("brodeuse", true);
+  cfgSsid   = prefs.getString("ssid", "");
+  cfgPass   = prefs.getString("pass", "");
+  cfgToken  = prefs.getString("token", "");
+  cfgServer = prefs.getString("server", DEFAULT_SERVER_URL);
+  cfgId     = prefs.getInt("id", 0);
+  prefs.end();
+}
+
+bool isConfigured() {
+  return cfgSsid.length() > 0 && cfgToken.length() > 0 && cfgId > 0 && cfgServer.startsWith("http");
+}
+
+bool portalRequested() {
+  prefs.begin("brodeuse", true);
+  bool r = prefs.getBool("portal", false);
+  prefs.end();
+  return r;
+}
+
+void setPortalFlag(bool v) {
+  prefs.begin("brodeuse", false);
+  prefs.putBool("portal", v);
+  prefs.end();
+}
+
+String apName() {
+  uint64_t mac = ESP.getEfuseMac();
+  char name[32];
+  snprintf(name, sizeof(name), "Brodeuse-cam-%04X", (unsigned)((mac >> 32) & 0xFFFF));
+  return String(name);
+}
 // =====================================================================
 //  Caméra
 // =====================================================================
@@ -231,26 +284,60 @@ static esp_err_t captureHandler(httpd_req_t* req) {
   return res;
 }
 
+
 static esp_err_t indexHandler(httpd_req_t* req) {
-  char page[900];
+  char page[1100];
   String ip = WiFi.localIP().toString();
   snprintf(page, sizeof(page),
            "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'>"
            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
            "<title>Caméra %d</title><style>body{margin:0;background:#000;color:#ccc;font-family:sans-serif}"
-           "img{width:100%%;height:auto;display:block}p{padding:8px;margin:0;font-size:14px}</style></head>"
+           "img{width:100%%;height:auto;display:block}p{padding:8px;margin:0;font-size:14px}a{color:#93c5fd}</style></head>"
            "<body><img src='http://%s:81/stream'><p>Caméra %d &middot; %s &middot; Wi-Fi %d dBm &middot; v%s "
-           "&middot; un seul spectateur à la fois</p></body></html>",
-           CAMERA_ID, ip.c_str(), CAMERA_ID, ip.c_str(), WiFi.RSSI(), FIRMWARE_VERSION);
+           "&middot; un seul spectateur à la fois &middot; <a href='/config'>configuration</a></p></body></html>",
+           cfgId, ip.c_str(), cfgId, ip.c_str(), WiFi.RSSI(), FIRMWARE_VERSION);
   httpd_resp_set_type(req, "text/html; charset=utf-8");
   return httpd_resp_send(req, page, strlen(page));
 }
 
+// /config : redémarre la caméra en mode configuration (il faut le token actuel)
+static esp_err_t configHandler(httpd_req_t* req) {
+  char query[160] = {0};
+  char token[100] = {0};
+  bool ok = false;
+  if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK &&
+      httpd_query_key_value(query, "token", token, sizeof(token)) == ESP_OK) {
+    ok = cfgToken.length() > 0 && cfgToken.equals(token);
+  }
+  String page = "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'>"
+                "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Configuration</title>"
+                "<style>body{background:#111418;color:#e8eaed;font-family:sans-serif;padding:20px}"
+                "input,button{font-size:18px;padding:10px;width:100%;margin:6px 0;box-sizing:border-box}</style></head><body>";
+  if (ok) {
+    page += "<h2>Redémarrage en mode configuration…</h2><p>Connectez le téléphone au Wi-Fi <b>" + apName() +
+            "</b> (mot de passe : " + String(SETUP_AP_PASSWORD) + ").</p></body></html>";
+  } else {
+    page += "<h2>Caméra " + String(cfgId) + " : configuration</h2>"
+            "<p>Pour changer le Wi-Fi, le token ou le numéro, entrez le token actuel. "
+            "La caméra redémarrera en mode configuration.</p>"
+            "<form><input name='token' type='password' placeholder='Token actuel'><button>Continuer</button></form>";
+    if (token[0]) page += "<p style='color:#fca5a5'>Token incorrect.</p>";
+    page += "</body></html>";
+  }
+  httpd_resp_set_type(req, "text/html; charset=utf-8");
+  httpd_resp_send(req, page.c_str(), page.length());
+  if (ok) {
+    setPortalFlag(true);
+    delay(1500);
+    ESP.restart();
+  }
+  return ESP_OK;
+}
 static esp_err_t statusHandler(httpd_req_t* req) {
   char json[200];
   snprintf(json, sizeof(json),
            "{\"id\":%d,\"rssi\":%d,\"uptime_s\":%lu,\"uploads_ok\":%lu,\"fails\":%d,\"version\":\"%s\"}",
-           CAMERA_ID, WiFi.RSSI(), (unsigned long)(millis() / 1000), (unsigned long)uploadsOk,
+           cfgId, WiFi.RSSI(), (unsigned long)(millis() / 1000), (unsigned long)uploadsOk,
            consecutiveFails, FIRMWARE_VERSION);
   httpd_resp_set_type(req, "application/json");
   httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
@@ -263,6 +350,7 @@ void startWebServers() {
   cfg.server_port = 80;
   cfg.ctrl_port = 32768;
   cfg.max_open_sockets = 3;
+  cfg.max_uri_handlers = 8;
   cfg.lru_purge_enable = true;
   if (httpd_start(&webHttpd, &cfg) == ESP_OK) {
     httpd_uri_t idx = {};
@@ -274,6 +362,9 @@ void startWebServers() {
     httpd_register_uri_handler(webHttpd, &idx);
     httpd_register_uri_handler(webHttpd, &cap);
     httpd_register_uri_handler(webHttpd, &sta);
+    httpd_uri_t cfgUri = {};
+    cfgUri.uri = "/config"; cfgUri.method = HTTP_GET; cfgUri.handler = configHandler;
+    httpd_register_uri_handler(webHttpd, &cfgUri);
   }
 
   // Port 81 : flux vidéo (un spectateur à la fois)
@@ -290,32 +381,184 @@ void startWebServers() {
   }
 }
 
+
+// =====================================================================
+//  Mode configuration (depuis le téléphone)
+// =====================================================================
+//  La caméra crée le Wi-Fi « Brodeuse-cam-XXXX ». Le téléphone s'y connecte,
+//  la page de configuration s'ouvre toute seule (sinon : http://192.168.4.1).
+
+static String htmlEscape(const String& in) {
+  String out;
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '&') out += "&amp;";
+    else if (c == '<') out += "&lt;";
+    else if (c == '>') out += "&gt;";
+    else if (c == '"') out += "&quot;";
+    else if (c == '\'') out += "&#39;";
+    else out += c;
+  }
+  return out;
+}
+
+static bool isAlnum(const String& s) {
+  for (size_t i = 0; i < s.length(); i++) {
+    if (!isalnum((unsigned char)s[i])) return false;
+  }
+  return true;
+}
+
+static const char* PORTAL_STYLE =
+  "<style>body{background:#111418;color:#e8eaed;font-family:system-ui,sans-serif;padding:16px;margin:0}"
+  "h1{font-size:22px}label{display:block;margin-top:14px;color:#9aa0a6}"
+  "input,select,button{font-size:18px;padding:12px;width:100%;box-sizing:border-box;border-radius:10px;"
+  "border:1px solid #2a3038;background:#1b1f25;color:#e8eaed;margin-top:4px}"
+  "button{background:#2563eb;color:#fff;border:0;margin-top:22px}"
+  ".note{color:#9aa0a6;font-size:14px}.err{color:#fca5a5}</style>";
+
+void runPortal(uint32_t timeoutMs) {
+  Serial.printf("Mode configuration : Wi-Fi « %s », mot de passe « %s », page http://192.168.4.1\n",
+                apName().c_str(), SETUP_AP_PASSWORD);
+  WiFi.disconnect(true);
+  delay(100);
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.softAP(apName().c_str(), SETUP_AP_PASSWORD);
+  delay(200);
+
+  // Liste des Wi-Fi visibles (pour choisir celui de l'atelier)
+  String options;
+  int n = WiFi.scanNetworks();
+  for (int i = 0; i < n && i < 20; i++) {
+    String s = WiFi.SSID(i);
+    if (s.length() == 0 || options.indexOf("value=\"" + htmlEscape(s) + "\"") >= 0) continue;
+    options += "<option value=\"" + htmlEscape(s) + "\">" + htmlEscape(s) + " (" + String(WiFi.RSSI(i)) + " dBm)</option>";
+  }
+
+  DNSServer dns;
+  dns.start(53, "*", WiFi.softAPIP());   // toutes les adresses mènent à la page de config
+  WebServer server(80);
+
+  auto sendForm = [&](const String& error) {
+    String p = "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'>"
+               "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Configuration caméra</title>";
+    p += PORTAL_STYLE;
+    p += "</head><body><h1>Configuration de la caméra</h1>";
+    if (error.length()) p += "<p class='err'>" + error + "</p>";
+    p += "<form method='post' action='/save'>";
+    p += "<label>Wi-Fi de l'atelier (2,4 GHz)</label><input name='ssid' list='nets' required value=\"" + htmlEscape(cfgSsid) + "\">";
+    p += "<datalist id='nets'>" + options + "</datalist>";
+    p += "<label>Mot de passe du Wi-Fi</label><input name='pass' type='password' placeholder='";
+    p += cfgPass.length() ? "(inchangé si vide)" : "mot de passe";
+    p += "'>";
+    p += "<label>Numéro de la caméra (= numéro de la brodeuse)</label><select name='id'>";
+    for (int i = 1; i <= 6; i++) {
+      p += "<option value='" + String(i) + "'" + (i == cfgId ? " selected" : "") + ">Caméra " + String(i) + "</option>";
+    }
+    p += "</select>";
+    p += "<label>Token (DEVICE_TOKEN de config.php)</label><input name='token' type='password' autocomplete='off' placeholder='";
+    p += cfgToken.length() ? "(inchangé si vide)" : "collez le token";
+    p += "'>";
+    p += "<label>Adresse du serveur</label><input name='server' type='url' required value=\"" + htmlEscape(cfgServer) + "\">";
+    p += "<button>Enregistrer et redémarrer</button></form>";
+    p += "<p class='note'>Firmware " FIRMWARE_VERSION ". Après l'enregistrement, reconnectez votre téléphone à votre Wi-Fi habituel.</p>";
+    p += "</body></html>";
+    server.send(200, "text/html; charset=utf-8", p);
+  };
+
+  server.on("/", HTTP_GET, [&]() { sendForm(""); });
+  server.on("/save", HTTP_POST, [&]() {
+    String ssid = server.arg("ssid"); ssid.trim();
+    String pass = server.arg("pass");
+    String token = server.arg("token"); token.trim();
+    String srv = server.arg("server"); srv.trim();
+    int id = server.arg("id").toInt();
+    if (pass.length() == 0 && ssid == cfgSsid) pass = cfgPass;    // mot de passe inchangé
+    if (token.length() == 0) token = cfgToken;                     // token inchangé
+    String err;
+    if (ssid.length() == 0) err = "Indiquez le nom du Wi-Fi.";
+    else if (id < 1 || id > 6) err = "Numéro de caméra invalide.";
+    else if (token.length() < 16 || !isAlnum(token)) err = "Token invalide (lettres et chiffres, 16 caractères minimum).";
+    else if (!srv.startsWith("http://") && !srv.startsWith("https://")) err = "Adresse du serveur invalide.";
+    if (err.length()) { sendForm(err); return; }
+
+    prefs.begin("brodeuse", false);
+    prefs.putString("ssid", ssid);
+    prefs.putString("pass", pass);
+    prefs.putString("token", token);
+    prefs.putString("server", srv);
+    prefs.putInt("id", id);
+    prefs.putBool("portal", false);
+    prefs.end();
+
+    String p = "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'>"
+               "<meta name='viewport' content='width=device-width,initial-scale=1'>";
+    p += PORTAL_STYLE;
+    p += "</head><body><h1>Enregistré ✔</h1><p>La caméra " + String(id) + " redémarre et se connecte à <b>" +
+         htmlEscape(ssid) + "</b>.</p><p>Reconnectez votre téléphone à votre Wi-Fi habituel, puis ouvrez le "
+         "dashboard : la photo doit apparaître dans la minute.</p>"
+         "<p class='note'>Si la caméra ne trouve pas le Wi-Fi, elle recrée « " + apName() + " » après 30 secondes.</p></body></html>";
+    server.send(200, "text/html; charset=utf-8", p);
+    delay(2000);
+    ESP.restart();
+  });
+  // Détection « portail captif » des téléphones : tout renvoie vers la page
+  server.onNotFound([&]() {
+    server.sendHeader("Location", "http://192.168.4.1/", true);
+    server.send(302, "text/plain", "");
+  });
+  server.begin();
+
+  uint32_t start = millis();
+  uint32_t lastBlink = 0;
+  while (true) {
+    dns.processNextRequest();
+    server.handleClient();
+    if (millis() - lastBlink > 1000) {          // voyant : clignotement lent = mode configuration
+      lastBlink = millis();
+      digitalWrite(LED_PIN, !digitalRead(LED_PIN));
+    }
+    if (timeoutMs > 0 && millis() - start > timeoutMs) {
+      // Personne ne s'est connecté : on retente le Wi-Fi enregistré (utile si la box redémarrait)
+      if (WiFi.softAPgetStationNum() == 0) {
+        Serial.println("Fin du mode configuration : redémarrage");
+        setPortalFlag(false);
+        ESP.restart();
+      }
+      start = millis();                          // quelqu'un est connecté : on attend encore
+    }
+    delay(5);
+  }
+}
+
 // =====================================================================
 //  Wi-Fi
 // =====================================================================
 
-void connectWiFi() {
+bool connectWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);             // indispensable pour un flux fluide
   char hostname[24];
-  snprintf(hostname, sizeof(hostname), "brodeuse-cam-%d", CAMERA_ID);
+  snprintf(hostname, sizeof(hostname), "brodeuse-cam-%d", cfgId);
   WiFi.setHostname(hostname);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.begin(cfgSsid.c_str(), cfgPass.c_str());
 
-  Serial.printf("Connexion au Wi-Fi « %s »", WIFI_SSID);
+  Serial.printf("Connexion au Wi-Fi « %s »", cfgSsid.c_str());
   uint32_t start = millis();
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
     digitalWrite(LED_PIN, !digitalRead(LED_PIN));
-    if (millis() - start > 30000) {
-      Serial.println("\nWi-Fi introuvable après 30 s : redémarrage");
-      ESP.restart();
+    if (millis() - start > WIFI_CONNECT_TIMEOUT_MS) {
+      Serial.println("\nWi-Fi introuvable");
+      digitalWrite(LED_PIN, LOW);
+      return false;
     }
   }
   digitalWrite(LED_PIN, LOW);
   Serial.printf("\nConnecté ! IP locale : %s  (signal %d dBm)\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
+  return true;
 }
 
 void checkWiFi() {
@@ -331,12 +574,60 @@ void checkWiFi() {
   if (now - lastReconnectTryMs > 10000) {
     lastReconnectTryMs = now;
     WiFi.disconnect();
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    WiFi.begin(cfgSsid.c_str(), cfgPass.c_str());
   }
   if (now - wifiLostSinceMs > WIFI_LOST_REBOOT_MS) {
     Serial.println("Wi-Fi absent depuis trop longtemps : redémarrage");
     ESP.restart();
   }
+}
+
+// =====================================================================
+//  Mise à jour automatique du firmware (par Wi-Fi)
+// =====================================================================
+//  Le serveur indique dans sa réponse la version disponible : {"fw":"1.2.0"}.
+//  Si elle diffère, la caméra télécharge api/firmware.php et redémarre.
+
+void checkFirmwareUpdate(const String& body) {
+  if (otaTried) return;
+  int p = body.indexOf("\"fw\":\"");
+  if (p < 0) return;
+  int e = body.indexOf('"', p + 6);
+  if (e < 0) return;
+  String v = body.substring(p + 6, e);
+  if (v.length() == 0 || v == FIRMWARE_VERSION) return;
+  otaTried = true;
+
+  // Protection anti-boucle : on ne retente pas indéfiniment la même version
+  prefs.begin("brodeuse", false);
+  String lastTry = prefs.getString("otatry", "");
+  int tries = prefs.getInt("otatries", 0);
+  if (lastTry != v) tries = 0;
+  if (tries >= 2) {
+    prefs.end();
+    Serial.printf("Mise à jour %s déjà tentée 2 fois : ignorée\n", v.c_str());
+    return;
+  }
+  prefs.putString("otatry", v);
+  prefs.putInt("otatries", tries + 1);
+  prefs.end();
+
+  String url = cfgServer;
+  url.replace("upload.php", "firmware.php");
+  url += "?id=" + String(cfgId) + "&token=" + cfgToken;
+  Serial.printf("Nouveau firmware %s disponible (actuel %s) : téléchargement…\n", v.c_str(), FIRMWARE_VERSION);
+
+  secureClient.stop();
+  plainClient.stop();
+  httpUpdate.rebootOnUpdate(true);
+  t_httpUpdate_return r = useHttps ? httpUpdate.update(secureClient, url, FIRMWARE_VERSION)
+                                   : httpUpdate.update(plainClient, url, FIRMWARE_VERSION);
+  if (r == HTTP_UPDATE_FAILED) {
+    Serial.printf("Mise à jour ratée : %s\n", httpUpdate.getLastErrorString().c_str());
+  } else if (r == HTTP_UPDATE_NO_UPDATES) {
+    Serial.println("Pas de mise à jour");
+  }
+  secureClient.stop();
 }
 
 // =====================================================================
@@ -366,15 +657,15 @@ bool uploadPhoto() {
   esp_camera_fb_return(fb);
 
   // 2. Envoi (connexion gardée ouverte d'une photo à l'autre)
-  bool ok = useHttps ? http.begin(secureClient, SERVER_URL) : http.begin(plainClient, SERVER_URL);
+  bool ok = useHttps ? http.begin(secureClient, cfgServer) : http.begin(plainClient, cfgServer);
   if (!ok) {
     Serial.println("URL du serveur invalide");
     return false;
   }
   http.setTimeout(10000);
   http.addHeader("Content-Type", "image/jpeg");
-  http.addHeader("X-Camera-Id", String(CAMERA_ID));
-  http.addHeader("X-Token", DEVICE_TOKEN);
+  http.addHeader("X-Camera-Id", String(cfgId));
+  http.addHeader("X-Token", cfgToken);
   http.addHeader("X-Local-IP", WiFi.localIP().toString());
   http.addHeader("X-RSSI", String(WiFi.RSSI()));
   http.addHeader("X-Firmware", FIRMWARE_VERSION);
@@ -397,11 +688,13 @@ bool uploadPhoto() {
       if (next >= 1000 && next <= 600000) UPLOAD_INTERVAL_MS = (uint32_t)next;
     }
   }
+  checkFirmwareUpdate(body);
   uploadsOk++;
   Serial.printf("Photo envoyée : %u octets en %lu ms (prochaine dans %lu ms)\n",
                 (unsigned)len, (unsigned long)(millis() - t0), (unsigned long)UPLOAD_INTERVAL_MS);
   return true;
 }
+
 
 // =====================================================================
 
@@ -416,7 +709,13 @@ void setup() {
 
   Serial.begin(115200);
   delay(200);
-  Serial.printf("\n=== Caméra brodeuse %d — firmware %s ===\n", CAMERA_ID, FIRMWARE_VERSION);
+  loadConfig();
+  Serial.printf("\n=== Caméra brodeuse %d — firmware %s ===\n", cfgId, FIRMWARE_VERSION);
+
+  // Pas encore configurée : page de configuration jusqu'à l'enregistrement
+  if (!isConfigured()) runPortal(0);
+  // Configuration demandée depuis http://IP_CAMERA/config : 10 min maximum
+  if (portalRequested()) runPortal(600000);
 
   camMutex = xSemaphoreCreateMutex();
   if (!initCamera()) {
@@ -425,9 +724,10 @@ void setup() {
     ESP.restart();
   }
 
-  connectWiFi();
+  // Wi-Fi introuvable : on ouvre la page de configuration 3 min (au cas où il aurait changé)
+  if (!connectWiFi()) runPortal(PORTAL_TIMEOUT_MS);
 
-  useHttps = strncmp(SERVER_URL, "https://", 8) == 0;
+  useHttps = cfgServer.startsWith("https://");
   // Pas de vérification du certificat : plus simple (pas de certificat à mettre à jour).
   // Le token reste chiffré dans la connexion HTTPS.
   secureClient.setInsecure();

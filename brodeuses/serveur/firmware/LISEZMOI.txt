@@ -1,0 +1,9 @@
+Mises à jour des caméras par Wi-Fi
+==================================
+Pour mettre à jour toutes les caméras sans les décrocher :
+ 1. Déposez ici (par FTP) le fichier  camera.bin
+    (c'est le fichier « camera-brodeuse-X.Y.Z-mise-a-jour.bin » renommé).
+ 2. Créez ici un fichier  version.txt  contenant uniquement le numéro de version, ex. :  1.2.0
+Chaque caméra compare ce numéro au sien lors de son prochain envoi de photo,
+télécharge le nouveau firmware et redémarre (environ 1 minute de coupure).
+Sans version.txt, rien ne se passe.
