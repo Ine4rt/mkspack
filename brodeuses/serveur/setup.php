@@ -62,8 +62,10 @@ check('config.php présent', $configOk, 'Copiez config.exemple.php en config.php
 $dbOk = false;
 $tablesOk = false;
 if ($configOk) {
-    check('DEVICE_TOKEN modifié', !str_starts_with(DEVICE_TOKEN, 'CHANGEZ_MOI') && strlen(DEVICE_TOKEN) >= 24,
-        'Mettez un token d\'au moins 24 lettres/chiffres (suggestion plus bas).');
+    check('DEVICE_TOKEN modifié (8 caractères minimum)', !str_starts_with(DEVICE_TOKEN, 'CHANGEZ_MOI') && strlen(DEVICE_TOKEN) >= 8,
+        'Mettez un token d\'au moins 8 lettres/chiffres (suggestion plus bas).');
+    check('DEVICE_TOKEN long (16 caractères ou plus, conseillé)', strlen(DEVICE_TOKEN) >= 16,
+        'Un token court est plus facile à deviner. Facultatif.', true);
     check('DEVICE_TOKEN : lettres et chiffres uniquement', (bool) preg_match('/^[A-Za-z0-9]+$/', DEVICE_TOKEN));
     check('DASHBOARD_CODE modifié', DASHBOARD_CODE !== 'CHANGEZ_MOI' && strlen(DASHBOARD_CODE) >= 6,
         'Au moins 6 caractères.');

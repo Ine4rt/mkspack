@@ -478,7 +478,7 @@ void runPortal(uint32_t timeoutMs) {
     String err;
     if (ssid.length() == 0) err = "Indiquez le nom du Wi-Fi.";
     else if (id < 1 || id > 6) err = "Numéro de caméra invalide.";
-    else if (token.length() < 16 || !isAlnum(token)) err = "Token invalide (lettres et chiffres, 16 caractères minimum).";
+    else if (token.length() < 8 || !isAlnum(token)) err = "Token invalide (lettres et chiffres uniquement, 8 caractères minimum).";
     else if (!srv.startsWith("http://") && !srv.startsWith("https://")) err = "Adresse du serveur invalide.";
     if (err.length()) { sendForm(err); return; }
 

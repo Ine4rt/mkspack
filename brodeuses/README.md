@@ -94,7 +94,7 @@ Comptez environ 2 heures la première fois. Suivez les étapes dans l'ordre.
 1. Dans `serveur/`, copiez `config.exemple.php` et renommez la copie **`config.php`**.
 2. Ouvrez-le avec un éditeur de texte (Bloc-notes, ou mieux Notepad++ / VS Code) et remplissez :
    - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` : les infos de l'étape 1 ;
-   - `DEVICE_TOKEN` : un long secret de **lettres et chiffres uniquement** (au moins 24 caractères).
+   - `DEVICE_TOKEN` : un secret de **lettres et chiffres uniquement** (au moins 8 caractères, 16 ou plus conseillé).
      Il sera recopié dans les 3 caméras et les 3 prises. La page `setup.php` en propose un aléatoire ;
    - `DASHBOARD_CODE` : le code que vous taperez sur le téléphone (au moins 6 caractères) ;
    - `CRON_KEY` : un autre secret (lettres et chiffres) ;
