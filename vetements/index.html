@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vêtements unité à imprimer</title>
+<meta name="claude:search" content="Checklist de vêtements à imprimer, rangés par référence puis par taille, avec le nom à floquer en grand. On touche une ligne pour la marquer faite et elle disparaît. Suivi de production textile, liste de flocage.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fa);--mut:light-dark(#5a6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#dfe4f2,#232a42);--blue:#1240e0;--ok:#0f9d58}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px 16px 14px}
+.w{max-width:900px;margin:0 auto}
+h1{font:700 32px/1.05 "Space Grotesk",sans-serif;margin:0 0 10px}
+.prog{display:flex;align-items:center;gap:12px;font-weight:600}
+.bar{flex:1;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;transition:width .3s}
+#sync{font-size:13px;opacity:.9;margin-top:6px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.tools .w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--zone);border-radius:10px;padding:3px}
+.seg button,.btn{font:600 15px Inter,sans-serif;border:0;background:none;color:var(--ink);padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+input[type=search]{flex:1 1 160px;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{background:var(--zone)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tools .chips{flex-wrap:nowrap}.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+main{padding:6px 16px 120px}
+h2{font:700 22px/1.15 "Space Grotesk",sans-serif;margin:26px 0 4px;padding:8px 12px;background:var(--ink);color:var(--bg);border-radius:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h2 small{font:500 14px Inter,sans-serif;opacity:.8;white-space:nowrap}
+h3{font:700 17px "Space Grotesk",sans-serif;margin:14px 0 2px;display:flex;align-items:baseline;gap:10px}
+h3 .sz{background:var(--blue);color:#fff;border-radius:8px;padding:2px 10px}
+h3 small{font:500 14px Inter,sans-serif;color:var(--mut)}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:11px 4px;cursor:pointer;font:inherit;transition:opacity .25s,transform .25s}
+.row:hover{background:var(--zone)}
+.box{flex:none;width:34px;height:34px;border:2.5px solid var(--mut);border-radius:9px;display:grid;place-items:center}
+.box svg{width:22px;height:22px;opacity:0}
+.row.done .box{background:var(--ok);border-color:var(--ok)}.row.done .box svg{opacity:1}
+.row.done .nick{text-decoration:line-through;color:var(--mut)}
+.row.out{opacity:0;transform:translateX(40px)}
+.txt{flex:1}
+.nick{font:700 22px/1.1 "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.nick.none{color:var(--mut);font-style:italic;font-weight:500}
+.who{color:var(--mut);font-size:14px;margin-top:2px}
+.tag{flex:none;font:700 16px "Space Grotesk",sans-serif;min-width:52px;text-align:center;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.empty{text-align:center;color:var(--mut);padding:40px 0;font-size:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:600;transition:transform .2s;max-width:calc(100% - 32px)}
+#toast.on{transform:translate(-50%,0)}
+#toast button{background:var(--blue);color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 14px;font:700 15px Inter,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Vêtements unité à imprimer</h1>
+<div class="prog"><span id="cnt">0 / 0</span><div class="bar"><i id="fill" style="width:0"></i></div></div>
+<div id="sync">Connexion à la sauvegarde en ligne…</div>
+</div></header>
+<div class="tools"><div class="w">
+<div class="seg" role="group" aria-label="Ranger par">
+<button id="s-r" aria-pressed="true">Référence</button>
+<button id="s-t" aria-pressed="false">Taille</button>
+</div>
+<input id="q" type="search" placeholder="Chercher un nom…" autocomplete="off">
+<button class="btn" id="showdone" aria-pressed="false">Voir faits</button>
+</div><div class="w chips" id="chips"></div></div>
+<main class="w" id="list"></main>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">Annuler</button></div>
+<script>
+{
+const DATA=[{"id": "k920-4", "r": "K920", "t": "6/8ans", "n": "Léa", "q": 1}, {"id": "k920-5", "r": "K920", "t": "6/8ans", "n": "Adrien", "q": 1}, {"id": "k920-6", "r": "K920", "t": "8/10ans", "n": "Julien", "q": 1}, {"id": "k920-7", "r": "K920", "t": "8/10ans", "n": "Sam", "q": 1}, {"id": "k920-8", "r": "K920", "t": "8/10ans", "n": "Madeleine", "q": 1}, {"id": "k920-9", "r": "K920", "t": "8/10ans", "n": "Nella", "q": 1}, {"id": "k920-10", "r": "K920", "t": "8/10ans", "n": "Lucie", "q": 1}, {"id": "k920-11", "r": "K920", "t": "8/10ans", "n": "Elena", "q": 1}, {"id": "k920-12", "r": "K920", "t": "8/10ans", "n": "Siméon", "q": 1}, {"id": "k920-13", "r": "K920", "t": "10/12ans", "n": "Elise", "q": 1}, {"id": "k920-14", "r": "K920", "t": "10/12ans", "n": "Timy", "q": 1}, {"id": "k920-15", "r": "K920", "t": "10/12ans", "n": "Juliette", "q": 1}, {"id": "k920-16", "r": "K920", "t": "12/14ans", "n": "Eliot", "q": 1}, {"id": "k920-17", "r": "K920", "t": "12/14ans", "n": "Adrien", "q": 1}, {"id": "k920-18", "r": "K920", "t": "12/14ans", "n": "Cody", "q": 1}, {"id": "k920-19", "r": "K920", "t": "12/14ans", "n": "Salomé", "q": 1}, {"id": "k920-20", "r": "K920", "t": "12/14ans", "n": "Soline", "q": 1}, {"id": "k920-21", "r": "K920", "t": "12/14ans", "n": "Hector", "q": 1}, {"id": "k920-22", "r": "K920", "t": "12/14ans", "n": "Antoine", "q": 1}, {"id": "k920-23", "r": "K920", "t": "12/14ans", "n": "Lilice", "q": 1}, {"id": "k920-24", "r": "K920", "t": "S", "n": "Olivia", "q": 1}, {"id": "k920-25", "r": "K920", "t": "S", "n": "Springbock", "q": 1}, {"id": "k920-26", "r": "K920", "t": "S", "n": "Aratinga", "q": 1}, {"id": "k920-27", "r": "K920", "t": "S", "n": "Aubry", "q": 1}, {"id": "k920-28", "r": "K920", "t": "S", "n": "Roro", "q": 1}, {"id": "k920-29", "r": "K920", "t": "S", "n": "Clément", "q": 1}, {"id": "k920-30", "r": "K920", "t": "S", "n": "Saïmiri", "q": 1}, {"id": "k920-31", "r": "K920", "t": "S", "n": "Mantella", "q": 1}, {"id": "k920-32", "r": "K920", "t": "S", "n": "Bengal", "q": 1}, {"id": "k920-33", "r": "K920", "t": "S", "n": "", "q": 1}, {"id": "k920-34", "r": "K920", "t": "S", "n": "Kowari", "q": 1}, {"id": "k920-35", "r": "K920", "t": "S", "n": "Chacma", "q": 1}, {"id": "k920-36", "r": "K920", "t": "S", "n": "Ibis", "q": 1}, {"id": "k920-37", "r": "K920", "t": "S", "n": "Sheltie", "q": 1}, {"id": "k920-38", "r": "K920", "t": "S", "n": "Cabri", "q": 1}, {"id": "k920-39", "r": "K920", "t": "S", "n": "Bongo", "q": 1}, {"id": "k920-40", "r": "K920", "t": "M", "n": "Jaco", "q": 1}, {"id": "k920-41", "r": "K920", "t": "M", "n": "Zibeline", "q": 1}, {"id": "k920-42", "r": "K920", "t": "M", "n": "Marmotte", "q": 1}, {"id": "k920-43", "r": "K920", "t": "M", "n": "Ouandji", "q": 1}, {"id": "k920-44", "r": "K920", "t": "M", "n": "Roitelet", "q": 1}, {"id": "k920-45", "r": "K920", "t": "M", "n": "Saïmiri", "q": 1}, {"id": "k920-46", "r": "K920", "t": "M", "n": "", "q": 1}, {"id": "k920-47", "r": "K920", "t": "M", "n": "Louise", "q": 1}, {"id": "k920-48", "r": "K920", "t": "M", "n": "Souslik", "q": 1}, {"id": "k920-49", "r": "K920", "t": "M", "n": "Chousingha", "q": 1}, {"id": "k920-50", "r": "K920", "t": "M", "n": "Tangara", "q": 1}, {"id": "k920-51", "r": "K920", "t": "M", "n": "Briard", "q": 1}, {"id": "k920-52", "r": "K920", "t": "M", "n": "Calao", "q": 1}, {"id": "k920-53", "r": "K920", "t": "M", "n": "Alexis", "q": 1}, {"id": "k920-54", "r": "K920", "t": "M", "n": "Wallaroo", "q": 1}, {"id": "k920-55", "r": "K920", "t": "L", "n": "Inia", "q": 1}, {"id": "k920-56", "r": "K920", "t": "L", "n": "Charlotte", "q": 1}, {"id": "k920-57", "r": "K920", "t": "L", "n": "Orignal", "q": 1}, {"id": "k920-58", "r": "K920", "t": "L", "n": "Toupaye", "q": 1}, {"id": "k920-59", "r": "K920", "t": "L", "n": "Manakin", "q": 1}, {"id": "k920-60", "r": "K920", "t": "L", "n": "Castor", "q": 1}, {"id": "k920-61", "r": "K920", "t": "L", "n": "Akita", "q": 1}, {"id": "k920-62", "r": "K920", "t": "L", "n": "Mangouste", "q": 1}, {"id": "k920-63", "r": "K920", "t": "L", "n": "Tamatia", "q": 1}, {"id": "k920-64", "r": "K920", "t": "XL", "n": "Appaloosa", "q": 1}, {"id": "k920-65", "r": "K920", "t": "XL", "n": "Kermodeï", "q": 1}, {"id": "ib410-4", "r": "IB 410 et IB 402", "t": "6/8ans", "n": "Arthur", "q": 1}, {"id": "ib410-5", "r": "IB 410 et IB 402", "t": "6/8ans", "n": "Lilio", "q": 1}, {"id": "ib410-6", "r": "IB 410 et IB 402", "t": "8/10ans", "n": "Bastien", "q": 1}, {"id": "ib410-7", "r": "IB 410 et IB 402", "t": "10/12ans", "n": "", "q": 1}, {"id": "ib410-8", "r": "IB 410 et IB 402", "t": "10/12ans", "n": "Juliette", "q": 1}, {"id": "ib410-9", "r": "IB 410 et IB 402", "t": "10/12ans", "n": "Jade", "q": 1}, {"id": "ib410-10", "r": "IB 410 et IB 402", "t": "12/14ans", "n": "Eala", "q": 1}, {"id": "ib410-11", "r": "IB 410 et IB 402", "t": "12/14ans", "n": "Xérus", "q": 1}, {"id": "ib410-12", "r": "IB 410 et IB 402", "t": "12/14ans", "n": "Suricate", "q": 1}, {"id": "ib410-13", "r": "IB 410 et IB 402", "t": "12/14ans", "n": "Olivia", "q": 1}, {"id": "ib410-14", "r": "IB 410 et IB 402", "t": "12/14ans", "n": "Salomé", "q": 1}, {"id": "ib410-15", "r": "IB 410 et IB 402", "t": "S", "n": "Cabri", "q": 1}, {"id": "ib410-16", "r": "IB 410 et IB 402", "t": "S", "n": "Margay", "q": 1}, {"id": "ib410-17", "r": "IB 410 et IB 402", "t": "S", "n": "Jeanne", "q": 1}, {"id": "ib410-18", "r": "IB 410 et IB 402", "t": "S", "n": "Elsa", "q": 1}, {"id": "ib410-19", "r": "IB 410 et IB 402", "t": "S", "n": "Manx", "q": 1}, {"id": "ib410-20", "r": "IB 410 et IB 402", "t": "S", "n": "Bengal", "q": 1}, {"id": "ib410-21", "r": "IB 410 et IB 402", "t": "S", "n": "Lérot", "q": 1}, {"id": "ib410-22", "r": "IB 410 et IB 402", "t": "S", "n": "Olivia", "q": 1}, {"id": "ib410-23", "r": "IB 410 et IB 402", "t": "M", "n": "Ameiva", "q": 1}, {"id": "ib410-24", "r": "IB 410 et IB 402", "t": "M", "n": "Husky", "q": 1}, {"id": "ib410-25", "r": "IB 410 et IB 402", "t": "M", "n": "Louise", "q": 1}, {"id": "ib410-26", "r": "IB 410 et IB 402", "t": "M", "n": "Saïmiri", "q": 1}, {"id": "ib410-27", "r": "IB 410 et IB 402", "t": "M", "n": "Mantella", "q": 1}, {"id": "ib410-28", "r": "IB 410 et IB 402", "t": "M", "n": "Eliott", "q": 1}, {"id": "ib410-29", "r": "IB 410 et IB 402", "t": "M", "n": "Jaco", "q": 1}, {"id": "ib410-30", "r": "IB 410 et IB 402", "t": "M", "n": "Syriaca", "q": 1}, {"id": "ib410-31", "r": "IB 410 et IB 402", "t": "L", "n": "Manakin", "q": 1}, {"id": "ib410-32", "r": "IB 410 et IB 402", "t": "L", "n": "Bison", "q": 1}, {"id": "ib410-33", "r": "IB 410 et IB 402", "t": "L", "n": "Oundji", "q": 1}, {"id": "ib410-34", "r": "IB 410 et IB 402", "t": "L", "n": "Sotalia", "q": 1}, {"id": "cgjg-4", "r": "CGJG006", "t": "M", "n": "TANGARA", "q": 1}, {"id": "cgjg-5", "r": "CGJG006", "t": "M", "n": "GUANACO", "q": 1}, {"id": "cgjg-6", "r": "CGJG006", "t": "M", "n": "NIZ", "q": 1}, {"id": "cgjg-7", "r": "CGJG006", "t": "M", "n": "ZIBELINE", "q": 1}, {"id": "cgjg-8", "r": "CGJG006", "t": "M", "n": "ACCOUCHI", "q": 1}, {"id": "cgjg-9", "r": "CGJG006", "t": "M", "n": "ROITELET", "q": 1}, {"id": "cgjg-10", "r": "CGJG006", "t": "M", "n": "TAYRA", "q": 1}, {"id": "cgjg-11", "r": "CGJG006", "t": "M", "n": "MANGOUSTE", "q": 1}, {"id": "cgjg-12", "r": "CGJG006", "t": "M", "n": "AZURé", "q": 1}, {"id": "cgjg-13", "r": "CGJG006", "t": "M", "n": "IMPALA", "q": 1}, {"id": "cgjg-14", "r": "CGJG006", "t": "M", "n": "CHINKARA", "q": 1}, {"id": "cgjg-15", "r": "CGJG006", "t": "M", "n": "GOUPIL", "q": 1}, {"id": "cgjg-16", "r": "CGJG006", "t": "M", "n": "WALLABY", "q": 1}, {"id": "cgjg-17", "r": "CGJG006", "t": "M", "n": "GOUNDI", "q": 1}, {"id": "cgjg-18", "r": "CGJG006", "t": "L", "n": "ORIGNAL", "q": 1}, {"id": "cgjg-19", "r": "CGJG006", "t": "L", "n": "WAPITI", "q": 1}, {"id": "cgjg-20", "r": "CGJG006", "t": "L", "n": "MITSU", "q": 1}, {"id": "cgjg-21", "r": "CGJG006", "t": "L", "n": "COENDOU", "q": 1}, {"id": "cgjg-22", "r": "CGJG006", "t": "L", "n": "TOUPAYE", "q": 1}, {"id": "cgjg-23", "r": "CGJG006", "t": "L", "n": "TAMATIA", "q": 1}, {"id": "cgjg-24", "r": "CGJG006", "t": "L", "n": "PYRRHULA", "q": 1}, {"id": "cgjg-25", "r": "CGJG006", "t": "L", "n": "BOBCAT", "q": 1}, {"id": "cgjg-26", "r": "CGJG006", "t": "L", "n": "MARMOTTE", "q": 1}, {"id": "cgjg-27", "r": "CGJG006", "t": "L", "n": "LASIUS", "q": 1}, {"id": "cgjg-28", "r": "CGJG006", "t": "L", "n": "CASTOR", "q": 1}, {"id": "cgjg-29", "r": "CGJG006", "t": "L", "n": "AKITA", "q": 1}, {"id": "cgjg-30", "r": "CGJG006", "t": "XL", "n": "APPALOOSA", "q": 1}, {"id": "cgjg-31", "r": "CGJG006", "t": "XL", "n": "FJORD", "q": 1}, {"id": "tsh-5", "r": "T-shirt E190 navy", "t": "5/6ans", "n": "", "q": 1}, {"id": "tsh-6", "r": "T-shirt E190 navy", "t": "7/8ans", "n": "", "q": 4}, {"id": "tsh-7", "r": "T-shirt E190 navy", "t": "9/11ans", "n": "", "q": 6}, {"id": "tsh-10", "r": "T-shirt IB320 et IB322 forest green", "t": "6/8ans", "n": "", "q": 2}, {"id": "tsh-11", "r": "T-shirt IB320 et IB322 forest green", "t": "8/10ans", "n": "", "q": 4}, {"id": "tsh-12", "r": "T-shirt IB320 et IB322 forest green", "t": "10/12ans", "n": "", "q": 6}, {"id": "tsh-13", "r": "T-shirt IB320 et IB322 forest green", "t": "M", "n": "", "q": 3}, {"id": "tsh-14", "r": "T-shirt IB320 et IB322 forest green", "t": "XL", "n": "", "q": 2}, {"id": "tsh-17", "r": "T-shirt E190 royal blue", "t": "12/13ans", "n": "", "q": 1}, {"id": "tsh-18", "r": "T-shirt E190 royal blue", "t": "XS", "n": "", "q": 8}, {"id": "tsh-19", "r": "T-shirt E190 royal blue", "t": "S", "n": "", "q": 8}, {"id": "tsh-20", "r": "T-shirt E190 royal blue", "t": "M", "n": "", "q": 8}, {"id": "tsh-21", "r": "T-shirt E190 royal blue", "t": "L", "n": "", "q": 2}, {"id": "tsh-24", "r": "T-shirt E190 red", "t": "XS", "n": "", "q": 1}, {"id": "tsh-25", "r": "T-shirt E190 red", "t": "S", "n": "", "q": 2}, {"id": "tsh-26", "r": "T-shirt E190 red", "t": "M", "n": "", "q": 5}, {"id": "tsh-27", "r": "T-shirt E190 red", "t": "L", "n": "", "q": 2}, {"id": "tsh-30", "r": "T-shirt E190 sand", "t": "XS", "n": "", "q": 1}, {"id": "tsh-31", "r": "T-shirt E190 sand", "t": "M", "n": "", "q": 1}, {"id": "tsh-32", "r": "T-shirt E190 sand", "t": "L", "n": "", "q": 1}, {"id": "k616-3", "r": "K616 et K6102", "t": "6/8ans", "n": "", "q": 1}, {"id": "k616-4", "r": "K616 et K6102", "t": "8/10ans", "n": "", "q": 5}, {"id": "k616-5", "r": "K616 et K6102", "t": "10/12ans", "n": "", "q": 2}, {"id": "k616-6", "r": "K616 et K6102", "t": "12/14ans", "n": "", "q": 2}, {"id": "k616-7", "r": "K616 et K6102", "t": "M", "n": "", "q": 3}, {"id": "k616-8", "r": "K616 et K6102", "t": "L", "n": "", "q": 2}];
+const REFS=[...new Set(DATA.map(d=>d.r))];
+const ORDER=['5/6ans','6/8ans','7/8ans','8/10ans','9/11ans','10/12ans','12/13ans','12/14ans','XS','S','M','L','XL','XXL'];
+const rank=t=>{const i=ORDER.indexOf(t);return i<0?99:i};
+const rr=r=>REFS.indexOf(r);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const cmp=(a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'});
+const KEY='vetements-unite-v1',COL='done';
+// L[id]={d:fait?,at:heure,s:envoyé au serveur?}
+let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let done={};const derive=()=>{done={};for(const id in L)if(L[id].d)done[id]=1};derive();
+let live=false,sort='r',showDone=false,ref='',q='',db=null,lastId=null,tt,busy=false;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const pcs=n=>n+' pièce'+(n>1?'s':'');
+const label=d=>d.n?d.n:(d.q>1?pcs(d.q):'Sans nom');
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
+function rowHtml(d){const k=!!done[d.id];const sub=sort==='t'?d.r:'';
+  return `<button class="row${k?' done':''}" data-id="${esc(d.id)}" aria-pressed="${k}"><span class="box">${CHECK}</span><span class="txt"><div class="nick${!d.n&&d.q===1?' none':''}">${esc(label(d))}</div>${sub?`<div class="who">${esc(sub)}</div>`:''}</span><span class="tag">${esc(d.t)}</span></button>`}
+const sumQ=a=>a.reduce((s,d)=>s+d.q,0);
+function render(){
+  const total=sumQ(DATA),n=sumQ(DATA.filter(d=>done[d.id]));
+  $('cnt').textContent=`${n} / ${total} pièces faites`;$('fill').style.width=(n/total*100)+'%';
+  $('chips').innerHTML=[['','Tout',sumQ(DATA.filter(d=>!done[d.id]))],...REFS.map(r=>[r,r,sumQ(DATA.filter(d=>d.r===r&&!done[d.id]))])].map(([v,l,c])=>`<button class="chip" data-r="${esc(v)}" aria-pressed="${ref===v}">${esc(l)} · ${c}</button>`).join('');
+  const qq=q.trim().toLowerCase();
+  const rows=DATA.filter(d=>(showDone?done[d.id]:!done[d.id])&&(!ref||d.r===ref)&&(!qq||(d.n+' '+d.r+' '+d.t).toLowerCase().includes(qq)));
+  if(!rows.length){$('list').innerHTML=`<p class="empty">${showDone?'Rien de fait pour l’instant.':(n===total?'Tout est fait 🎉':'Aucun résultat.')}</p>`;return}
+  const k1=sort==='r'?'r':'t',k2=sort==='r'?'t':'r';
+  const o1=sort==='r'?(a,b)=>rr(a.r)-rr(b.r):(a,b)=>rank(a.t)-rank(b.t);
+  const o2=sort==='r'?(a,b)=>rank(a.t)-rank(b.t):(a,b)=>rr(a.r)-rr(b.r);
+  rows.sort((a,b)=>o1(a,b)||o2(a,b)||cmp(a.n,b.n));
+  let h='',g1=null,g2=null;
+  for(const d of rows){
+    if(d[k1]!==g1){g1=d[k1];g2=null;const all=rows.filter(x=>x[k1]===g1);h+=`<h2>${esc(sort==='r'?g1:'Taille '+g1)}<small>${pcs(sumQ(all))}</small></h2>`}
+    if(sort==='r'&&d[k2]!==g2){g2=d[k2];const sub=rows.filter(x=>x.r===g1&&x.t===g2);h+=`<h3><span class="sz">${esc(g2)}</span><small>${pcs(sumQ(sub))}</small></h3>`}
+    h+=rowHtml(d);
+  }
+  $('list').innerHTML=h;
+}
+async function flush(){
+  if(!db||busy)return;busy=true;
+  try{for(const id in L){const e=L[id];if(e.s)continue;const at=e.at;
+    try{await db.doc(COL+'/'+id).set({done:e.d,at});if(L[id]&&L[id].at===at){L[id].s=true;saveLocal()}}catch(err){}
+  }}finally{busy=false;status()}
+}
+function write(id,val){L[id]={d:val,at:Date.now(),s:false};saveLocal();derive();status();flush()}
+function toggle(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return;
+  const val=!done[id];write(id,val);
+  const el=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if(el){el.classList.toggle('done',val);el.classList.add('out');setTimeout(render,220)}else render();
+  lastId=id;
+  $('tmsg').textContent=(val?'Fait : ':'Remis : ')+label(d)+' · '+d.t;
+  $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4000);
+}
+function status(){
+  const n=Object.values(L).filter(e=>!e.s).length,p=n>1?'s':'';
+  $('sync').textContent=!db?(n?`⚠ ${n} coche${p} gardée${p} sur cet appareil seulement (pas encore en ligne)`:'Connexion à la sauvegarde en ligne…')
+    :n?`⏳ ${n} coche${p} en cours d’envoi… garde la page ouverte`:(live?'✓ Tout est sauvegardé en ligne':'Connexion à la sauvegarde en ligne…');
+}
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)toggle(r.dataset.id)});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){ref=c.dataset.r;render()}});
+for(const k of['r','t'])$('s-'+k).addEventListener('click',()=>{sort=k;for(const j of['r','t'])$('s-'+j).setAttribute('aria-pressed',j===k);render()});
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('showdone').addEventListener('click',e=>{showDone=!showDone;e.currentTarget.setAttribute('aria-pressed',showDone);e.currentTarget.textContent=showDone?'Voir à faire':'Voir faits';render()});
+$('undo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;toggle(id);$('toast').classList.remove('on')}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...DATA].sort((a,b)=>rr(a.r)-rr(b.r)||rank(a.t)-rank(b.t)||cmp(a.n,b.n)).map(d=>({Référence:d.r,Taille:d.t,Nom:d.n,Quantité:d.q,Fait:done[d.id]?'oui':'non'}))));
+render();status();
+setInterval(flush,15000);
+window.claude?.use?.('db').then(x=>{
+  if(!x){status();return}
+  db=x;
+  db.collection(COL).onSnapshot(snap=>{
+    const cache=!!snap.metadata?.fromCache,seen={};
+    for(const s of snap.docs){const r=s.data()||{},id=s.id,e=L[id];seen[id]=1;
+      const rd=r.done!==false,rat=+r.at||0;
+      if(e&&!e.s&&e.at>=rat)continue;
+      L[id]={d:rd,at:rat,s:true};
+    }
+    if(!cache)for(const id in L)if(L[id].s&&!seen[id])L[id].d=false;
+    if(!cache)live=true;
+    saveLocal();derive();render();status();if(!cache)flush();
+  },()=>status());
+}).catch(()=>status());
+}
+</script>
+</body>
+</html>
