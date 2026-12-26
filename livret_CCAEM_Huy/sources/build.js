@@ -156,16 +156,19 @@ page(C.sunBg, `
     ['p.3', 'La maltraitance physique', 1], ['p.4', 'La maltraitance psychologique', 1], ['p.5', 'La maltraitance sexuelle', 1],
     ['p.6', 'La négligence', 1], ['p.7', 'Les situations à haut risque', 1],
     ['p.8', '3. Que puis-je faire face à une situation de maltraitance ?', 0],
-    ['p.8', 'J’identifie mes limites', 1],
-    ['p.9', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
+    ['p.9', 'J’identifie mes limites', 1],
+    ['p.10', 'Je suis attentif à la notion de secret professionnel et au devoir de discrétion', 1],
     ['', 'La violation du secret professionnel', 2],
+    ['', 'Le devoir de discrétion', 2],
+    ['', 'Le secret professionnel partagé', 2],
     ['', 'Exception : à quelles conditions puis-je rompre le secret professionnel ?', 2],
-    ['p.11', 'Je fais appel à d’autres intervenants', 1],
+    ['', 'L’état de nécessité', 2],
+    ['p.15', 'Je fais appel à d’autres intervenants', 1],
     ['', 'Équipe SOS Enfants', 2], ['', 'Le Service de l’Aide à la Jeunesse (SAJ)', 2],
-    ['p.15', '4. Coordonnées des services repris dans cette brochure', 0],
-    ['p.15', 'L’équipe SOS Enfants de Huy', 1],
-    ['p.15', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
-    ['p.15', 'Le Parquet du Procureur du Roi', 1],
+    ['p.19', '4. Coordonnées des services repris dans cette brochure', 0],
+    ['p.19', 'L’équipe SOS Enfants de Huy', 1],
+    ['p.19', 'Le Conseiller de l’Aide à la Jeunesse et le Service de l’Aide à la Jeunesse (SAJ) de Huy', 1],
+    ['p.19', 'Le Parquet du Procureur du Roi', 1],
   ]), 'toc compact')}
 `);
 
@@ -258,40 +261,78 @@ page(C.white, `
   ${pnum(7, '#fff')}
 `);
 
-// p.9 Section 3
+// p.8 Section 3
 page(C.white, `
-  <div class="abs" style="left:0;top:0;width:583px;height:348px;background:${C.mint}"></div>
+  <div class="abs" style="left:0;top:0;width:583px;height:580px;background:${C.mint}"></div>
   ${H(`QUE PUIS-JE FAIRE<br>FACE À UNE SITUATION<br>DE MALTRAITANCE ?`, `left:0;top:56px;width:583px;text-align:center;color:#fff`, 'h1')}
-  ${outlineNum('3', `left:8px;top:218px`, C.coral, 2, vgrad(C.mint, '#fff', 130))}
-  ${box(`left:145px;top:218px;width:395px`, `<p>En vertu de l'obligation légale d'assistance à personne en danger (Art. 422 bis du Code pénal), toute personne qui a connaissance d'une situation de danger doit y mettre fin.</p>`, 'body')}
-  ${headIcon(58, 446, `J’identifie mes limites`)}
-  ${box(`left:58px;top:518px;width:480px`, `<p>Puis-je ou non assurer seul la protection du jeune ? L'aide que je lui apporte doit viser à mettre fin à la maltraitance et à prendre en compte ses répercussions potentielles. L'intérêt du jeune doit être au centre de ma réflexion.</p><p>Si je constate que je ne parviens pas à assurer seul la protection du jeune, je fais d'abord appel aux intervenants de la structure à laquelle j'appartiens, mon équipe, mes collègues.</p><p><b>Si ensemble, nous ne sommes pas à même</b> de garantir la protection du jeune, il y a lieu de faire appel à des services plus spécialisés.</p>`, 'body sm')}
+  ${outlineNum('3', `left:8px;top:218px`, C.coral, 2, C.mint)}
+  ${box(`left:182px;top:226px;width:358px`, `<p>En vertu de l'obligation légale d'assistance à personne en danger (art.&nbsp;299 du Code pénal), toute personne confrontée à une situation de péril grave est tenue d'apporter une aide ou de faire appel à une aide appropriée, sans se mettre elle-même ou mettre autrui gravement en danger.</p><p>Par ailleurs, conformément à l'article&nbsp;3 du décret du 12&nbsp;mai 2004 relatif à l'aide aux enfants victimes de maltraitance, tout intervenant est tenu, dans les limites de sa mission et de sa capacité à agir, d'apporter aide et protection à l'enfant victime ou suspecté d'être victime de maltraitance.</p>`, 'body')}
+  ${svg(pattern({ x: -10, y: 580, cols: 9, rows: 4, s: 68, seed: 51, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.coral] }))}
+  <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
   ${pnum(8)}
 `);
 
-// p.10 Secret professionnel
+// p.9 Limites
 page(C.white, `
-  ${headIcon(58, 88, `Je suis attentif à la notion de secret professionnel et au devoir de discrétion`)}
-  ${lineDot(304)}
-  ${H(`LA VIOLATION DU SECRET PROFESSIONNEL<br>(ART. 352 DU NOUVEAU CODE PÉNAL)`, `left:126px;top:294px;line-height:1.35`, 'h3')}
-  ${box(`left:58px;top:346px;width:480px`, `<p>La violation du secret professionnel<sup>1</sup> consiste pour une personne dépositaire, par état ou par profession, des secrets qu'on lui confie, qui, hors le cas où elle est appelée à rendre témoignage en justice ou devant une commission d'enquête parlementaire et celui où la loi l'oblige ou l'autorise à faire connaître ces secrets, à révéler, délibérément, ces secrets.</p><p>Cette infraction est punie d'une peine de niveau&nbsp;2.</p>`, 'body')}
-  ${dotsBg(0, 540, 583, 287, C.sun, 'd3')}
-  <div class="abs" style="left:58px;top:572px;width:480px;height:205px;background:#fff"></div>
-  ${box(`left:82px;top:584px;width:432px`, `<sup>1</sup> Le secret vise non seulement ce qui est confié à l'intervenant dans le cadre de sa mission mais s'étend également aux faits constatés ou surpris chez la personne concernée par l'intervention psycho-médico-sociale. Plus qu'un devoir, la loi impose très clairement une obligation de se taire pour protéger notamment le lien de confiance que la personne doit pouvoir tisser avec l'intervenant (pour les exceptions, voir infra). Par ailleurs, il faut souligner que l'autorisation de la personne concernée ne lève pas, dans le chef du détenteur du secret, l'interdiction de parler. Cette obligation de garder le secret ne vaut toutefois pas à l'égard de l'autorité mandante, dans les limites de la mission confiée.`, 'foot')}
+  ${headIcon(58, 120, `J’identifie mes limites`)}
+  ${box(`left:58px;top:200px;width:480px`, `<p>Puis-je ou non assurer seul la protection du jeune ? L'aide que je lui apporte doit viser à mettre fin à la maltraitance et à prendre en compte ses répercussions potentielles. L'intérêt du jeune doit être au centre de ma réflexion.</p><p>Si je constate que je ne parviens pas à assurer seul la protection du jeune, je fais d'abord appel aux intervenants de la structure à laquelle j'appartiens, mon équipe, mes collègues.</p><p><b>Si ensemble, nous ne sommes pas à même</b> de garantir la protection du jeune, il y a lieu de faire appel à des services plus spécialisés.</p>`, 'body')}
+  ${dotsBg(0, 560, 583, 267, C.sun, 'dlim')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
   ${pnum(9)}
 `);
 
-// p.12 Exception
+// p.10 Secret professionnel
+page(C.white, `
+  ${headIcon(58, 72, `Je suis attentif à la notion de secret professionnel et au devoir de discrétion`)}
+  ${lineDot(256)}
+  ${H(`LA VIOLATION DU SECRET PROFESSIONNEL<br>(ART. 352 DU NOUVEAU CODE PÉNAL)`, `left:126px;top:246px;line-height:1.35`, 'h3')}
+  ${box(`left:58px;top:296px;width:480px`, `<p>Si je suis tenu au secret professionnel<sup>1</sup>, je ne peux révéler les informations confidentielles dont j'ai connaissance en raison de mon état ou de ma profession, sauf lorsque je suis appelé à témoigner en justice ou devant une commission d'enquête parlementaire, ou lorsque la loi m'oblige ou m'autorise à révéler ces informations.</p><p>Sont notamment concernés les médecins, les infirmiers, les psychologues, les assistants sociaux ainsi que les professionnels qui, en raison de la nature de leurs fonctions, participent à l'exercice de missions psycho-médico-sociales impliquant la confidentialité.</p><p>Cette infraction est punie d'une peine de niveau&nbsp;2.</p>`, 'body sm')}
+  ${dotsBg(0, 540, 583, 287, C.sun, 'd3')}
+  <div class="abs" style="left:58px;top:572px;width:480px;height:205px;background:#fff"></div>
+  ${box(`left:82px;top:584px;width:432px`, `<sup>1</sup> Le secret professionnel couvre non seulement les informations confiées à l'intervenant dans le cadre de sa mission, mais également celles qu'il a pu observer, constater ou apprendre à cette occasion. Il constitue une obligation légale visant notamment à préserver la relation de confiance entre la personne accompagnée et le professionnel. L'accord de la personne concernée ne suffit pas, à lui seul, à autoriser toute révélation d'informations confidentielles. Dans le cadre d'une intervention sous mandat, la transmission d'informations à l'autorité mandante s'effectue dans les limites du cadre légal et de la mission confiée.`, 'foot')}
+  <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
+  ${pnum(10)}
+`);
+
+// p.11 Devoir de discrétion
+page(C.white, `
+  ${svg(pattern({ x: -6, y: -14, cols: 9, rows: 3, s: 68, seed: 61, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.turq] }))}
+  ${lineDot(290)}
+  ${H(`LE DEVOIR DE DISCRÉTION`, `left:126px;top:279px`, 'h3 lg')}
+  ${box(`left:58px;top:330px;width:480px`, `<p>Si je ne suis pas soumis au secret professionnel, je peux néanmoins être tenu à un devoir de discrétion en raison de mes fonctions.</p><p>Ce devoir implique de ne pas divulguer inutilement ou de manière préjudiciable les informations confidentielles dont j'ai connaissance dans le cadre de mon activité professionnelle.</p><p>Il ne fait toutefois pas obstacle à la mobilisation d'une aide appropriée lorsqu'un enfant est en danger ou susceptible d'être victime de maltraitance, dans le respect du cadre légal applicable et des informations nécessaires à sa protection.</p>`, 'body')}
+  ${pnum(11)}
+`);
+
+// p.12 Secret partagé
+page(C.white, `
+  ${lineDot(76)}
+  ${H(`LE SECRET PROFESSIONNEL PARTAGÉ<sup style="font-size:.65em">2</sup>`, `left:126px;top:65px`, 'h3 lg')}
+  ${box(`left:58px;top:118px;width:480px`, `<p>Dans certaines circonstances, je peux partager des informations couvertes par le secret professionnel avec d'autres intervenants eux-mêmes soumis au secret professionnel. Cette pratique s'inscrit tant dans le travail en équipe pluridisciplinaire que dans le travail en réseau.</p><p>Le partage d'informations doit répondre à certaines conditions cumulatives&nbsp;:</p>${ul([`Informer préalablement la personne concernée des informations qui seront partagées et des professionnels avec lesquels elles le seront<sup>3</sup>&nbsp;;`,`Obtenir son accord éclairé&nbsp;;`,`Partager les informations uniquement avec des professionnels eux-mêmes soumis au secret professionnel&nbsp;;`,`S'assurer que ces professionnels interviennent dans le cadre d'une même mission&nbsp;;`,`Agir dans l'intérêt de la personne concernée&nbsp;;`,`Limiter les informations partagées à celles qui sont strictement nécessaires à l'accomplissement de la mission commune.`])}`, 'body')}
+  ${dotsBg(0, 572, 583, 255, '#B6DACB', 'dpart')}
+  <div class="abs" style="left:58px;top:600px;width:480px;height:180px;background:#fff"></div>
+  ${box(`left:82px;top:614px;width:432px`, `<p><sup>2</sup> Le travail en équipe ou en réseau ne constitue pas, à lui seul, une autorisation de partager des informations confidentielles.</p><p style="margin-top:6px"><sup>3</sup> Il convient également de tenir compte du cadre spécifique de coopération prévu à l'article&nbsp;3, §&nbsp;2, du décret du 12&nbsp;mai 2004. Celui-ci prévoit notamment que le relais dans la prise en charge soit porté à la connaissance de l'enfant et de sa famille, sauf lorsque cela porte atteinte à l'intérêt de l'enfant.</p>`, 'foot')}
+  <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
+  ${pnum(12)}
+`);
+
+// p.13 Exception
 page(C.white, `
   ${svg(pattern({ x: -6, y: -20, cols: 2, rows: 13, s: 66, seed: 19, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.sun] }))}
   <div class="abs" style="left:62px;top:56px;width:465px;height:740px;background:${C.coral}"></div>
   ${outline(`EXCEPTION`, `left:82px;top:82px`, 'exc', '#fff', 1.5, C.coral)}
   ${H(`À quelles conditions puis-je rompre le secret professionnel&nbsp;?`, `left:82px;top:142px;width:420px;color:#fff;font-size:31px`, 'h2')}
-  ${box(`left:88px;top:256px;width:414px;color:#fff`, `<p class="art"><b>Art. 353. Les dérogations au secret professionnel&nbsp;:</b></p><p><b>§&nbsp;1<sup>er</sup>.</b> Toute personne qui, par état ou par profession, est dépositaire de secrets et a de ce fait connaissance d'une infraction commise sur un mineur, sur une personne en situation de vulnérabilité peut, sans préjudice des obligations que lui impose l'article 299, en informer le procureur du Roi lorsqu'une des situations suivantes est présente&nbsp;:</p>${ul([
-    'soit il existe un danger grave et imminent pour l\'intégrité physique ou mentale du mineur ou de la personne en situation de vulnérabilité visée, et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité&nbsp;;',
-    'soit il y a des indices d\'un danger sérieux et réel que d\'autres mineurs ou personnes en situation de vulnérabilité telles que visées ci-dessus soient victimes d\'une des infractions prévues aux articles précités et elle n\'est pas en mesure, seule ou avec l\'aide de tiers, de protéger cette intégrité.'])}<p style="margin-top:10px"><b>§&nbsp;2.</b> Il n'y a pas d'infraction lorsqu'une personne qui, par état ou par profession, est dépositaire de secrets, communique ceux-ci dans le cadre d'une concertation organisée soit par ou en vertu d'une loi, soit moyennant une autorisation motivée du procureur du Roi.</p><p><b>§&nbsp;3.</b> Les paragraphes 1<sup>er</sup> et 2 ne s'appliquent pas à l'avocat en ce qui concerne la communication d'informations confidentielles de son client lorsque ces informations sont susceptibles d'exposer son client à des poursuites pénales.</p>`, 'body xs white-li')}
-  ${pnum(10)}
+  ${box(`left:88px;top:256px;width:414px;color:#fff`, `<p>Si je suis soumis au secret professionnel, la loi m'autorise, dans certaines circonstances, à informer le procureur du Roi d'une situation de maltraitance concernant un mineur ou une personne en situation de vulnérabilité.</p><p>Pour déterminer si je me trouve dans les conditions légales de cette dérogation au secret professionnel, je me pose les questions suivantes&nbsp;:</p>${ul([`Ai-je connaissance, dans le cadre de l'exercice de mes fonctions, de faits constitutifs d'une des infractions visées à l'article&nbsp;353, §&nbsp;1<sup>er</sup>, du Code pénal, commise à l'encontre d'un mineur ou d'une personne en situation de vulnérabilité&nbsp;?`,`Existe-t-il un danger grave et imminent pour l'intégrité physique ou mentale de la victime <b>OU</b> existe-t-il des indices d'un danger sérieux et réel que d'autres mineurs ou personnes en situation de vulnérabilité soient victimes de telles infractions&nbsp;?`,`Suis-je dans l'impossibilité d'assurer leur protection, seul ou avec l'aide de tiers&nbsp;?`])}<p style="margin-top:10px">Lorsque les conditions légales sont réunies, je peux informer le procureur du Roi en lui communiquant les informations nécessaires à la protection des personnes concernées.</p><p><b>Il s'agit d'un droit de parole et non d'une obligation systématique de dénonciation.</b></p><p>Le fait d'informer le procureur du Roi ne me dispense toutefois pas de mon obligation d'assistance à personne en danger, conformément à l'article&nbsp;299 du Code pénal.</p>`, 'body xs white-li')}
+  ${pnum(13)}
+`);
+
+// p.14 État de nécessité
+page(C.white, `
+  ${svg(pattern({ x: 320, y: -12, cols: 4, rows: 3, s: 68, seed: 71, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.coral] }))}
+  <div class="abs" style="left:0;top:230px;width:525px;height:540px;background:${C.mint}"></div>
+  ${lineDot(296)}
+  ${H(`L’ÉTAT DE NÉCESSITÉ<br>(ART. 13 DU CODE PÉNAL)`, `left:126px;top:286px;line-height:1.35`, 'h3 lg')}
+  ${box(`left:58px;top:350px;width:430px`, `<p>Dans certaines situations exceptionnelles, je peux être confronté à un conflit entre mon obligation de respecter le secret professionnel et la nécessité de protéger un enfant.</p><p>L'état de nécessité peut justifier la levée du secret professionnel lorsque&nbsp;:</p>${ul([`Un droit ou un intérêt est exposé à un péril grave et imminent&nbsp;;`,`Il n'existe pas d'autre moyen de préserver cet intérêt&nbsp;;`,`L'intérêt que je cherche à protéger est supérieur à celui auquel je porte atteinte en révélant le secret.`])}<p style="margin-top:12px">La révélation doit alors être limitée à ce qui est indispensable à la protection de l'enfant.</p>`, 'body')}
+  ${pnum(14)}
 `);
 
 // p.13 Je fais appel
@@ -301,7 +342,7 @@ page(C.white, `
   ${headIcon(58, 360, `Je fais appel à d’autres intervenants`)}
   ${box(`left:116px;top:466px;width:424px`, `<p>À tout moment, je peux appeler l'équipe SOS Enfants ou le SAJ pour demander conseil concernant une situation de maltraitance et les démarches à suivre, et cela sans donner l'identité des personnes concernées.</p>`, 'body')}
   <div class="abs" style="right:14px;bottom:16px;width:52px;height:38px;background:#fff"></div>
-  ${pnum(11)}
+  ${pnum(15)}
 `);
 
 // p.14 SOS Enfants Huy
@@ -312,7 +353,7 @@ page(C.white, `
     'La <b>mission de conseil</b> s\'adresse à tout type de personne (professionnelle ou non) qui se retrouve confrontée à une potentielle situation de maltraitance et qui s\'interroge sur le comment faire. Cette demande de conseil peut se faire de façon anonyme.',
     'La <b>mission thérapeutique</b> débute par une évaluation de la situation et la mise en place de l\'accompagnement du jeune et de son entourage, en vue du traitement de la situation et de la reconstruction d\'un cadre de vie et relationnel sécurisant, favorisant son développement.',
     'La <b>mission de diagnostic pluridisciplinaire</b> s\'opère uniquement à la demande du SAJ ou du SPJ, pour répondre à des questions du vécu potentiellement maltraitant du jeune, des compétences parentales et des issues proposées.'])}<p style="margin-top:12px">L'équipe SOS Enfants appuie ses interventions sur les capacités mobilisatrices de la famille. L'état du jeune est toujours l'indicateur prépondérant. Elle offre ses services gratuitement et de façon ambulatoire sur tout le territoire de l'arrondissement judiciaire de Liège – division Huy.</p><p>Si je suis confronté à une situation de maltraitance, je peux contacter l'équipe SOS Enfants pour bénéficier de la mission de conseil. L'équipe m'accompagnera vers la solution la plus appropriée de prise en charge de la situation de maltraitance.</p>`, 'body sm')}
-  ${pnum(12)}
+  ${pnum(16)}
 `);
 
 // p.15 SAJ
@@ -321,7 +362,7 @@ page(C.white, `
   ${lineDot(200)}
   ${H(`LE SERVICE DE L’AIDE À LA JEUNESSE (SAJ)`, `left:126px;top:189px`, 'h3 lg')}
   ${box(`left:58px;top:230px;width:480px`, `<p>Le SAJ est un service public qui est sollicité à la demande et avec l'accord des jeunes et de leur famille dans le cadre de «&nbsp;l'aide volontaire&nbsp;» (ou «&nbsp;consentie&nbsp;»). Il intervient auprès des jeunes (0-18 ans) en difficulté ou en danger ainsi qu'auprès des personnes qui éprouvent des difficultés dans leurs obligations parentales.</p><p>L'aide apportée par le SAJ est une aide spécialisée, c'est-à-dire complémentaire et supplétive à l'aide sociale générale (CPAS, CPMS, CPSE, ONE, AMO…).</p><p>Un des objectifs de l'aide proposée par le SAJ est de trouver avec la collaboration du jeune et de sa famille une solution aux problématiques et ce afin d'éviter le recours à l'aide contrainte (le tribunal de la jeunesse et le SPJ).</p><p>Le SAJ peut être interpellé par toute personne, service, professionnel qui éprouve une inquiétude pour un jeune. Selon le principe de transparence, le SAJ informe les intéressés du contenu de l'information tout comme l'intervenant social (délégué) annonce préalablement ses visites à domicile.</p><p>Le SAJ n'intervient pas sur base d'informations anonymes mais sur base d'éléments concrets et écrits qui peuvent être consultés (comme toutes les pièces du dossier) par les intéressés à l'exception des pièces qualifiées confidentielles communiquées au SAJ par les autorités judiciaires.</p>`, 'body sm')}
-  ${pnum(13)}
+  ${pnum(17)}
 `);
 
 // p.16 SAJ suite
@@ -334,7 +375,7 @@ page(C.white, `
     'interpeller et coordonner les actions des services et intervenants,',
     'confier un jeune avec son accord et celui de ses parents à la famille élargie, à une famille d\'accueil ou à une institution.'])}<p style="margin-top:18px">Toute mesure d'aide prise à l'égard d'un jeune est actée par écrit, il s'agit d'un programme d'aide élaboré par le conseiller du SAJ. Celui-ci reprend l'accord négocié avec le jeune (s'il est âgé de plus de 12 ans) et les personnes qui détiennent l'autorité parentale.</p><p>Si la famille et le SAJ ne parviennent pas à un accord et que le danger persiste, le SAJ renvoie le dossier au Procureur du Roi qui estimera l'opportunité de saisir le tribunal de la jeunesse. Les mesures décidées par le tribunal de la jeunesse seront appliquées par le Service de Protection de la Jeunesse (SPJ).</p>`, 'body spaced')}
   ${svg(pattern({ x: 378, y: 690, cols: 3, rows: 2, s: 68.4, seed: 66, colors: ALL, bgColors: [C.cream, C.white], stripeColors: [C.coral], skip: [[2, 1]] }))}
-  ${pnum(14)}
+  ${pnum(18)}
 `);
 
 // p.17 Coordonnées
@@ -359,7 +400,7 @@ page(C.mint, `
     ${crow('pin', 'Quai d’Arona, 4 | 4500 Huy')}${crow('mail', '<u>famille.liege@just.fgov.be</u>')}
   `, 'contacts')}
   ${svg(pattern({ x: -34, y: 690, cols: 2, rows: 2, s: 68.4, seed: 21, colors: [C.white, C.white, C.coral], bgColors: [C.mint], stripes: 0, empty: 0 }))}
-  ${pnum(15, C.ink)}
+  ${pnum(19, C.ink)}
 `);
 
 
